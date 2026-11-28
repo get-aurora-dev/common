@@ -85,6 +85,29 @@ cp -r /out/logos/usr/share/plasma/look-and-feel/dev.getaurora.aurora.desktop/con
 EOF
 COPY /system_files/shared /out/system_files/shared
 
+# Artwork for the Bazaar curated page, cropped from the wallpapers so the art has a single source.
+# It lives in /etc/bazaar because the Bazaar flatpak can only see the host's /etc (see curated.yaml).
+RUN <<EOF
+set -xeuo pipefail
+
+WALLPAPERS=/out/wallpapers/usr/share/backgrounds/aurora
+OUT=/out/system_files/shared/etc/bazaar
+
+# name, wallpaper number, crop geometry (on the 3840x2160 source)
+banner() {
+  magick "${WALLPAPERS}/aurora-wallpaper-${2}/contents/images/3840x2160.jxl" \
+    -crop "${3}" +repage -resize 2560x -strip -quality 85 "${OUT}/${1}.jxl"
+}
+
+banner hero 5 3840x1280+0+300
+banner sunset 4 3840x768+0+520
+banner campfire 3 3840x768+0+1180
+banner fireworks 10 3840x768+0+120
+banner wizard 11 3840x768+0+350
+banner builders 9 3840x768+0+1000
+banner sky 6 3840x768+0+1000
+EOF
+
 # Copy default dark variant things to light variant so that it is shared
 # Effectively are symlinks but we can't do that here because themes can't execute files of other themes
 RUN <<EOF
