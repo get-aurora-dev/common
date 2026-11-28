@@ -331,6 +331,7 @@ rows:
           - de.leopoldluley.Clapgrep
           - re.sonny.Eloquent
           - org.gabmus.whatip
+          - io.missioncenter.MissionCenter
 
   - banner:
       height: 120
