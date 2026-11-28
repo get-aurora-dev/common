@@ -11,7 +11,7 @@
 
 rows:
   - banner:
-      height: 320
+      height: 220
       image:
         uri: file:///run/host/etc/bazaar/hero.jxl
         # contain + the artwork's own background color blends the edges at any window width
@@ -27,41 +27,37 @@ rows:
       subtitle:
         string: |
           Hand-picked apps to get you started
-      list-type: rich
-      overflow-count: 6
       appids:
         list:
+          # Mix well-known essentials with a few lesser known gems
           - org.libreoffice.LibreOffice
-          - com.bitwarden.desktop
-          - com.valvesoftware.Steam
-          - com.obsproject.Studio
-          - org.signal.Signal
           - org.localsend.localsend_app
-          - org.kde.krita
-          - md.obsidian.Obsidian
-          - org.videolan.VLC
-          - com.spotify.Client
-          - com.discordapp.Discord
           - org.kde.kdenlive
+          - com.obsproject.Studio
+          - com.bitwarden.desktop
+          - md.obsidian.Obsidian
+          - app.drey.Warp
+          - org.kde.marknote
+          - org.kde.krita
+          - org.kde.itinerary
+          - io.gitlab.theevilskeleton.Upscaler
+          - org.videolan.VLC
 
   - section:
-      title: "Web Browsers"
+      title: "Just for Fun"
       subtitle:
         string: |
-          Firefox comes preinstalled, but the choice is yours
+          Because not everything has to be productive
       appids:
         list:
-          - com.google.Chrome
-          - com.brave.Browser
-          - com.vivaldi.Vivaldi
-          - com.microsoft.Edge
-          - app.zen_browser.zen
-          - io.gitlab.librewolf-community
-          - org.chromium.Chromium
-          - io.github.ungoogled_software.ungoogled_chromium
-          - com.opera.Opera
-          - one.ablaze.floorp
-          - org.torproject.torbrowser-launcher
+          - org.leocad.LeoCAD
+          - org.kde.knights
+          - org.kde.kolf
+          - io.github.Micro856.KittiesGtk
+          - io.github.vani_tty1.memerist
+          - io.github.halfmexican.Mingle
+          - com.infinipaint.infinipaint
+          - io.github.nokse22.asciidraw
 
   - section:
       title: "Communication"
@@ -77,13 +73,13 @@ rows:
           - us.zoom.Zoom
           - com.github.IsmaelMartinez.teams_for_linux
           - im.riot.Riot
-          - org.kde.neochat
+          - org.gajim.Gajim
           - org.kde.tokodon
           - dev.vencord.Vesktop
           - com.rtosta.zapzap
 
   - banner:
-      height: 200
+      height: 120
       image:
         uri: file:///run/host/etc/bazaar/sunset.jxl
         fit: cover
@@ -95,6 +91,7 @@ rows:
       subtitle:
         string: |
           Documents, notes, passwords and planning
+      overflow-count: 12
       appids:
         list:
           - org.libreoffice.LibreOffice
@@ -109,9 +106,13 @@ rows:
           - com.super_productivity.SuperProductivity
           - org.zotero.Zotero
           - com.github.xournalpp.xournalpp
+          - org.kde.komodo
+          - org.gottcode.FocusWriter
+          - org.kde.kile
+          - org.kde.akregator
 
   - banner:
-      height: 200
+      height: 120
       image:
         uri: file:///run/host/etc/bazaar/campfire.jxl
         fit: cover
@@ -139,6 +140,8 @@ rows:
           - org.shotcut.Shotcut
           - fr.handbrake.ghb
           - org.kde.glaxnimate
+          - graphics.friction.Friction
+          - org.beeref.BeeRef
           - com.github.PintaProject.Pinta
           - io.gitlab.theevilskeleton.Upscaler
           - io.github.nokse22.Exhibit
@@ -147,7 +150,7 @@ rows:
           - com.feaneron.Boatswain
 
   - banner:
-      height: 200
+      height: 120
       image:
         uri: file:///run/host/etc/bazaar/fireworks.jxl
         fit: cover
@@ -180,7 +183,7 @@ rows:
           - rocks.shy.VacuumTube
 
   - banner:
-      height: 200
+      height: 120
       image:
         uri: file:///run/host/etc/bazaar/wizard.jxl
         fit: cover
@@ -257,7 +260,7 @@ rows:
           - uk.co.powdertoy.tpt
 
   - banner:
-      height: 200
+      height: 120
       image:
         uri: file:///run/host/etc/bazaar/builders.jxl
         fit: cover
@@ -285,6 +288,8 @@ rows:
           - org.gnome.Builder
           - org.kde.kdevelop
           - org.wireshark.Wireshark
+          - org.kde.kjournaldbrowser
+          - org.kde.okteta
           - cc.arduino.IDE2
           - io.github.plrigaux.sysd-manager
           - com.jeffser.Alpaca
@@ -312,6 +317,8 @@ rows:
           - org.mozilla.vpn
           - com.protonvpn.www
           - org.kde.kleopatra
+          - org.kde.keysmith
+          - org.kde.krecorder
           - io.github.pwr_solaar.solaar
           - hu.irl.cameractrls
           - au.stevetech.yafi
@@ -325,21 +332,8 @@ rows:
           - re.sonny.Eloquent
           - org.gabmus.whatip
 
-  - section:
-      title: "Just for Fun"
-      subtitle:
-        string: |
-          Because not everything has to be productive
-      appids:
-        list:
-          - io.github.Micro856.KittiesGtk
-          - io.github.vani_tty1.memerist
-          - io.github.halfmexican.Mingle
-          - com.infinipaint.infinipaint
-          - io.github.nokse22.asciidraw
-
   - banner:
-      height: 200
+      height: 120
       image:
         uri: file:///run/host/etc/bazaar/sky.jxl
         fit: cover
