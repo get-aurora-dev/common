@@ -1,0 +1,14 @@
+# HDA patch for the Lenovo ThinkPad E14 Gen 8 / E16 Gen 4 (Senary SN6140, subsystem 17aa:513e).
+# Without these vendor register writes the speakers and the headphone jack stay silent.
+# Only applied to a codec matching the [codec] line below, it does nothing on other hardware.
+# Loaded through snd_hda_intel's patch loader, see /usr/lib/modprobe.d/sn6140-thinkpad-e14-gen8.conf
+# Source: https://github.com/hristogochev/thinkpad-e14-gen8-sn6140-linux-audio-fix
+# Remove once the kernel ships a quirk for 17aa:513e (reported to linux-sound).
+
+[codec]
+0x14f11f87 0x17aa513e 0
+
+[verb]
+0x1b 0x300 0x042e
+0x1b 0x300 0x130a
+0x1b 0x300 0x12a0
