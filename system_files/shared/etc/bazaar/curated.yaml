@@ -2,8 +2,6 @@
 # https://gitlab.gnome.org/World/bazaar/-/blob/main/docs/overview.md?ref_type=heads
 
 # Guidelines:
-# - Banner images are generated from the wallpapers at build time, see the Containerfile.
-#   The Bazaar flatpak only sees the host's /etc, so they are referenced via /run/host/etc.
 # - Don't put apps without branding colors into a "featured-carousel", it looks bad.
 # - Sections of 12 apps look nice at all window widths, use overflow-count for longer lists.
 # - Don't list apps that are preinstalled or blocklisted (see blocklist.yaml).
@@ -11,16 +9,18 @@
 
 rows:
   - banner:
-      height: 220
+      height: 200
       image:
-        uri: file:///run/host/etc/bazaar/hero.jxl
-        # contain + the artwork's own background color blends the edges at any window width
-        fit: contain
-        alt: "The Aurora logo surrounded by the Aurora mascots"
+        # TODO: we can put these on the image if we want
+        light-uri: https://getaurora.dev/aurora-trans.svg
+        dark-uri: https://getaurora.dev/aurora-trans.svg
+        fit: contain # contain, fill, cover or scale-down
+        alt: "Aurora Logo"
         can-shrink: true
         halign: center
-      light-color: "#020712"
-      dark-color: "#020712"
+      # these are just the stock adwaita colors can we just make it transparent?
+      light-color: "#fdfdfd"
+      dark-color: "#343437"
 
   - section:
       title: "Aurora Recommends"
@@ -78,14 +78,6 @@ rows:
           - dev.vencord.Vesktop
           - com.rtosta.zapzap
 
-  - banner:
-      height: 120
-      image:
-        uri: file:///run/host/etc/bazaar/sunset.jxl
-        fit: cover
-        alt: "A sailboat with the Aurora logo at sunset"
-        can-shrink: true
-
   - section:
       title: "Office & Productivity"
       subtitle:
@@ -110,14 +102,6 @@ rows:
           - org.gottcode.FocusWriter
           - org.kde.kile
           - org.kde.akregator
-
-  - banner:
-      height: 120
-      image:
-        uri: file:///run/host/etc/bazaar/campfire.jxl
-        fit: cover
-        alt: "Aurora mascots around a campfire under the night sky"
-        can-shrink: true
 
   - section:
       title: "Graphics & Creativity"
@@ -149,14 +133,6 @@ rows:
           - com.inochi2d.inochi-session
           - com.feaneron.Boatswain
 
-  - banner:
-      height: 120
-      image:
-        uri: file:///run/host/etc/bazaar/fireworks.jxl
-        fit: cover
-        alt: "Fireworks over a city at night"
-        can-shrink: true
-
   - section:
       title: "Music & Video"
       subtitle:
@@ -181,14 +157,6 @@ rows:
           - org.kde.arianna
           - io.github.mhogomchungu.media-downloader
           - rocks.shy.VacuumTube
-
-  - banner:
-      height: 120
-      image:
-        uri: file:///run/host/etc/bazaar/wizard.jxl
-        fit: cover
-        alt: "An Aurora mascot casting a spell in front of a floating castle"
-        can-shrink: true
 
   - section:
       title: "Gaming"
@@ -259,14 +227,6 @@ rows:
           - org.endlessaccess.threadbare
           - uk.co.powdertoy.tpt
 
-  - banner:
-      height: 120
-      image:
-        uri: file:///run/host/etc/bazaar/builders.jxl
-        fit: cover
-        alt: "Aurora mascots at a construction site"
-        can-shrink: true
-
   - section:
       title: "Developer Tools"
       subtitle:
@@ -332,14 +292,6 @@ rows:
           - re.sonny.Eloquent
           - org.gabmus.whatip
           - io.missioncenter.MissionCenter
-
-  - banner:
-      height: 120
-      image:
-        uri: file:///run/host/etc/bazaar/sky.jxl
-        fit: cover
-        alt: "An Aurora mascot watching the northern lights from the shore"
-        can-shrink: true
 
   - section:
       subtitle:
