@@ -4,6 +4,7 @@
 set -euo pipefail
 
 CMDLINE_FILE=${UBLUE_BOOTC_CMDLINE_FILE:-/proc/cmdline}
+STATUS_CACHE=${UBLUE_BOOTC_STATUS_CACHE:-/run/aurora/bootc-status.json}
 
 warn() {
     printf 'WARNING: %s\n' "$*" >&2
@@ -33,6 +34,34 @@ bootc_status() {
     output=$(printf '%s\n' "$output" | sed -n '/^{/,$p')
     printf '%s\n' "$output" | jq -e '.status | type == "object"' >/dev/null 2>&1 || return 1
     printf '%s\n' "$output"
+}
+
+cached_status() {
+    [[ -r $STATUS_CACHE ]] || return 1
+    jq -e '.status | type == "object"' "$STATUS_CACHE" >/dev/null 2>&1 || return 1
+    cat "$STATUS_CACHE"
+}
+
+read_status() {
+    if [[ $EUID -eq 0 ]]; then
+        bootc_status
+    else
+        cached_status
+    fi
+}
+
+signature_from_status() {
+    local sig
+    sig=$(jq -r 'if .status.booted == null then "unknown" else (.status.booted.image.image.signature? // "unsigned") end' <<<"$1")
+    case "$sig" in
+        containerPolicy|'{'*) printf 'signed\n' ;;
+        insecure|unsigned) printf 'unsigned\n' ;;
+        unknown) printf 'unknown\n' ;;
+        *)
+            warn "Unrecognized bootc signature state: $sig"
+            printf 'unknown\n'
+            ;;
+    esac
 }
 
 bootc_incompatible() {
@@ -103,7 +132,7 @@ upgrade() {
 
 status_json() {
     local status
-    if status=$(bootc_status); then
+    if status=$(read_status); then
         printf '%s\n' "$status"
     else
         warn "bootc status is unavailable."
@@ -112,18 +141,9 @@ status_json() {
 }
 
 signature() {
-    local status sig
-    if status=$(bootc_status); then
-        sig=$(jq -r 'if .status.booted == null then "unknown" else (.status.booted.image.image.signature? // "unsigned") end' <<<"$status")
-        case "$sig" in
-            containerPolicy|'{'*) printf 'signed\n' ;;
-            insecure|unsigned) printf 'unsigned\n' ;;
-            unknown) printf 'unknown\n' ;;
-            *)
-                warn "Unrecognized bootc signature state: $sig"
-                printf 'unknown\n'
-                ;;
-        esac
+    local status
+    if status=$(read_status); then
+        signature_from_status "$status"
         return 0
     fi
 
@@ -140,15 +160,101 @@ signature() {
     printf 'unknown\n'
 }
 
+bootc_kargs_supported() {
+    command -v bootc >/dev/null 2>&1 || return 1
+    bootc loader-entries set-options-for-source --help >/dev/null 2>&1
+}
+
+run_bootc() {
+    if [[ $EUID -eq 0 ]]; then
+        bootc "$@"
+    else
+        sudo bootc "$@"
+    fi
+}
+
+kargs_get() {
+    cat "$CMDLINE_FILE"
+}
+
+kargs_set() {
+    local source="$1" options karg
+    shift
+    if (( $# == 0 )); then
+        warn "kargs set needs at least one kernel argument."
+        return 2
+    fi
+    options="$*"
+
+    if bootc_kargs_supported; then
+        run_bootc loader-entries set-options-for-source --source "$source" --options "$options"
+        return 0
+    fi
+
+    if command -v rpm-ostree >/dev/null 2>&1; then
+        local args=()
+        for karg in "$@"; do
+            args+=("--append-if-missing=$karg")
+        done
+        warn "bootc cannot manage per-machine kargs here; using rpm-ostree."
+        rpm-ostree kargs "${args[@]}"
+        return 0
+    fi
+
+    warn "No tool can set kernel arguments: $options"
+    return 1
+}
+
+kargs_remove() {
+    local karg="${1:-}"
+    if [[ -z $karg ]]; then
+        warn "kargs remove needs a kernel argument."
+        return 2
+    fi
+    if command -v rpm-ostree >/dev/null 2>&1; then
+        rpm-ostree kargs "--delete-if-present=$karg"
+        return 0
+    fi
+    warn "bootc cannot remove '$karg' from another source. Add the removal to the image."
+    return 1
+}
+
+kargs_hint() {
+    local op="${1:-}" karg
+    karg=${op#*=}
+    case "$op" in
+        --delete*|*remove*)
+            if command -v rpm-ostree >/dev/null 2>&1; then
+                printf "Run 'rpm-ostree kargs %s'." "$op"
+            else
+                printf "Remove %s from the image; bootc cannot remove kargs owned by another source." "$karg"
+            fi
+            ;;
+        *)
+            if bootc_kargs_supported; then
+                printf 'Run '\''sudo bootc loader-entries set-options-for-source --source aurora-eac --options "%s"'\'', then reboot.' "$karg"
+            elif command -v rpm-ostree >/dev/null 2>&1; then
+                printf "Run 'rpm-ostree kargs %s'." "$op"
+            else
+                printf "Add %s to the image; no tool here can set kernel arguments." "$karg"
+            fi
+            ;;
+    esac
+}
+
 usage() {
     cat <<'EOF'
 Usage: ublue-bootc-compat <command>
 
 Commands:
-  can-bootc   Print bootc, rpm-ostree, or unavailable
-  upgrade     Upgrade the host with the best available backend
-  status      Print bootc status JSON
-  signature   Print signed, unsigned, or unknown
+  can-bootc             Print bootc, rpm-ostree, or unavailable
+  upgrade               Upgrade the host with the best available backend
+  status                Print bootc status JSON
+  signature             Print signed, unsigned, or unknown
+  kargs get             Print the running kernel arguments
+  kargs set SOURCE ARG  Set kernel arguments, bootc first
+  kargs remove ARG      Remove a kernel argument
+  kargs hint OP         Print a bootc-first command for an rpm-ostree operation
 EOF
 }
 
@@ -157,6 +263,19 @@ case "${1:-can-bootc}" in
     upgrade) upgrade ;;
     status) status_json ;;
     signature) signature ;;
+    kargs)
+        case "${2:-}" in
+            get) kargs_get ;;
+            set) shift 2; kargs_set "$@" ;;
+            remove) shift 2; kargs_remove "${1:-}" ;;
+            hint) shift 2; kargs_hint "${1:-}" ;;
+            *)
+                warn "Unknown kargs command: ${2:-}"
+                usage >&2
+                exit 2
+                ;;
+        esac
+        ;;
     -h|--help|help) usage ;;
     *)
         warn "Unknown command: ${1:-}"

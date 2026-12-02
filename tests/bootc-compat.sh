@@ -37,6 +37,13 @@ case "$1" in
     upgrade)
         echo bootc-upgrade >>"$FAKE_CALLS"
         ;;
+    loader-entries)
+        if [[ $2 == set-options-for-source && $3 == --help ]]; then
+            [[ ${FAKE_BOOTC_KARGS:-0} == 1 ]]
+        else
+            echo "bootc-kargs $*" >>"$FAKE_CALLS"
+        fi
+        ;;
 esac
 EOF
 
@@ -52,6 +59,9 @@ case "$1" in
         ;;
     upgrade)
         echo rpm-upgrade >>"$FAKE_CALLS"
+        ;;
+    kargs)
+        echo "rpm-kargs $*" >>"$FAKE_CALLS"
         ;;
 esac
 EOF
@@ -111,9 +121,10 @@ run_cmd() {
 
 reset() {
     export UBLUE_BOOTC_CMDLINE_FILE="$TMP/composefs"
+    export UBLUE_BOOTC_STATUS_CACHE="$TMP/status-compatible.json"
     export FAKE_BOOTC_STATUS="$TMP/status-compatible.json"
     export FAKE_CALLS="$TMP/calls"
-    export FAKE_CONTAINER=0 FAKE_BOOTC_FAIL=0 FAKE_RPM_SIGNED=0
+    export FAKE_CONTAINER=0 FAKE_BOOTC_FAIL=0 FAKE_RPM_SIGNED=0 FAKE_BOOTC_KARGS=0
     export FAKE_BOOTC_PREFIX=
     : >"$FAKE_CALLS"
 }
@@ -169,24 +180,61 @@ run_cmd "$PATH_DIR" signature
 check 'containerPolicy is signed' 'signed' "$output"
 
 reset
-export FAKE_BOOTC_STATUS="$TMP/status-unsigned.json"
+export UBLUE_BOOTC_STATUS_CACHE="$TMP/status-unsigned.json"
 run_cmd "$PATH_DIR" signature
 check 'insecure signature is unsigned' 'unsigned' "$output"
 
 reset
+export UBLUE_BOOTC_STATUS_CACHE="$TMP/missing.json"
+run_cmd "$PATH_DIR" status
+check 'status fails cleanly without a cache' '1' "$rc"
+
+reset
+run_cmd "$PATH_DIR" status
+check 'unprivileged status reads the cache' 'false' "$(printf '%s' "$output" | jq -r '.status.booted.incompatible')"
+
+reset
+export UBLUE_BOOTC_STATUS_CACHE="$TMP/missing.json"
 export FAKE_RPM_SIGNED=1
 run_cmd "$TMP/no-bootc" signature
 check 'rpm-ostree fallback reports signed' 'signed' "$output"
 
 reset
+export UBLUE_BOOTC_STATUS_CACHE="$TMP/missing.json"
 run_cmd "$TMP/no-tools" signature
 check 'no status source reports unknown' 'unknown' "$output"
 check 'unknown signature does not fail' '0' "$rc"
 
 reset
 export FAKE_BOOTC_PREFIX='mount: (hint) your fstab has been modified'
-run_cmd "$PATH_DIR" status
-check 'status strips a mount hint from stdout' 'false' "$(printf '%s' "$output" | jq -r '.status.booted.incompatible')"
+run_cmd "$PATH_DIR" can-bootc
+check 'status strips a mount hint from stdout' 'bootc' "$output"
+
+reset
+run_cmd "$PATH_DIR" kargs get
+check 'kargs get reads the cmdline' '1' "$(grep -c composefs <<<"$output")"
+
+reset
+export FAKE_BOOTC_KARGS=1
+run_cmd "$PATH_DIR" kargs set aurora-framework module_blacklist=hid_sensor_hub
+check 'kargs set uses bootc when supported' '1' "$(grep -c 'bootc-kargs loader-entries set-options-for-source' "$FAKE_CALLS")"
+
+reset
+run_cmd "$PATH_DIR" kargs set aurora-framework module_blacklist=hid_sensor_hub
+check 'kargs set uses rpm-ostree as fallback' '1' "$(grep -c 'rpm-kargs kargs --append-if-missing=module_blacklist=hid_sensor_hub' "$FAKE_CALLS")"
+
+reset
+run_cmd "$PATH_DIR" kargs remove nomodeset
+check 'kargs remove uses rpm-ostree' '1' "$(grep -c 'rpm-kargs kargs --delete-if-present=nomodeset' "$FAKE_CALLS")"
+
+reset
+export FAKE_BOOTC_KARGS=1
+run_cmd "$PATH_DIR" kargs hint '--append-if-missing=iommu.passthrough=0'
+check 'kargs hint prefers bootc' '1' "$(grep -c 'bootc loader-entries' <<<"$output")"
+
+reset
+run_cmd "$TMP/no-bootc" kargs hint '--append-if-missing=iommu.passthrough=0'
+check 'kargs hint falls back to rpm-ostree' '1' "$(grep -c 'rpm-ostree kargs' <<<"$output")"
 
 if (( FAILURES )); then
     printf '%d test(s) failed\n' "$FAILURES" >&2

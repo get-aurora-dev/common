@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Write a world-readable bootc status snapshot for unprivileged callers.
+set -euo pipefail
+
+output=$(/usr/bin/bootc status --json 2>&1 | sed -n '/^{/,$p')
+printf '%s\n' "$output" > /run/aurora/bootc-status.json
+chmod 0644 /run/aurora/bootc-status.json

@@ -8,15 +8,12 @@ update:
 
     set -eou pipefail
 
-    if systemctl cat -- uupd.timer &> /dev/null; then
-        SERVICE="uupd.service"
-    else
-        SERVICE="rpm-ostreed-automatic.service"
-    fi
-    if systemctl is-active --quiet "$SERVICE"; then
-        echo "automatic updates are currently running, use \`journalctl -fexu $SERVICE\` to see logs"
-        exit 1
-    fi
+    for SERVICE in uupd.service rpm-ostreed-automatic.service; do
+        if systemctl is-active --quiet "$SERVICE"; then
+            echo "automatic updates are currently running, use \`journalctl -fexu $SERVICE\` to see logs"
+            exit 1
+        fi
+    done
 
     ublue-bootc-compat upgrade || exit 1
 
@@ -40,9 +37,7 @@ alias auto-update := toggle-updates
 toggle-updates ACTION="prompt":
     #!/usr/bin/bash
     CURRENT_STATE="disabled"
-    if systemctl is-enabled -q rpm-ostreed-automatic.timer; then
-        CURRENT_STATE="enabled"
-    elif systemctl is-enabled -q uupd.timer; then
+    if systemctl is-enabled -q uupd.timer || systemctl is-enabled -q rpm-ostreed-automatic.timer; then
         CURRENT_STATE="enabled"
     fi
 
@@ -50,15 +45,15 @@ toggle-updates ACTION="prompt":
     SELECTED_OPTION="$(gum choose --header="Toggle automatic updates?" "Enable" "Disable" "Cancel")"
     [[ "${SELECTED_OPTION}" == "Cancel" || "${SELECTED_OPTION}" == "" ]] && exit 0
 
-    if systemctl cat -- uupd.timer &> /dev/null; then
-        TIMER="uupd.timer"
-    else
+    if systemctl is-enabled -q rpm-ostreed-automatic.timer && ! systemctl is-enabled -q uupd.timer; then
         TIMER="rpm-ostreed-automatic.timer"
+    else
+        TIMER="uupd.timer"
     fi
     if [ "${SELECTED_OPTION}" == "Enable" ] ; then
-        sudo systemctl enable "$TIMER"
+        sudo systemctl enable --now "$TIMER"
         echo "Updates have been enabled"
     elif [ "${SELECTED_OPTION}" == "Disable" ] ; then
-        sudo systemctl disable "$TIMER"
+        sudo systemctl disable --now "$TIMER"
         echo "Updates have been disabled"
     fi

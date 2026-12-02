@@ -283,11 +283,11 @@ check-anticheat:
     elif (( HANDHELD )); then
         pass "IOMMU enabled, passthrough disabled" "Not required on handheld devices"
     elif [[ $PASSTHROUGH == default ]]; then
-        fail "IOMMU enabled, passthrough disabled" "Passthrough is on by default in this kernel. Run 'rpm-ostree kargs --append-if-missing=iommu.passthrough=0'"
+        fail "IOMMU enabled, passthrough disabled" "Passthrough is on by default in this kernel. $(ublue-bootc-compat kargs hint '--append-if-missing=iommu.passthrough=0')"
     elif [[ -n $PASSTHROUGH ]]; then
-        fail "IOMMU enabled, passthrough disabled" "Passthrough is on (${PASSTHROUGH}). Remove it with 'rpm-ostree kargs --delete=${PASSTHROUGH}'"
+        fail "IOMMU enabled, passthrough disabled" "Passthrough is on (${PASSTHROUGH}). $(ublue-bootc-compat kargs hint "--delete=${PASSTHROUGH}")"
     elif grep -q GenuineIntel /proc/cpuinfo; then
-        fail "IOMMU enabled, passthrough disabled" "Enable VT-d in your BIOS, then run 'rpm-ostree kargs --append-if-missing=intel_iommu=on'"
+        fail "IOMMU enabled, passthrough disabled" "Enable VT-d in your BIOS, then $(ublue-bootc-compat kargs hint '--append-if-missing=intel_iommu=on')"
     else
         fail "IOMMU enabled, passthrough disabled" "Enable IOMMU (AMD-Vi) in your BIOS"
     fi
@@ -300,7 +300,7 @@ check-anticheat:
         fail "Kernel lockdown integrity mode" "Lockdown mode is '${LOCKDOWN:-unavailable}'."
         printf '       %s\n' "${bold}Note:${normal} Handheld users should hold off on enabling kernel lockdown for now. We're working on a solution."
     else
-        fail "Kernel lockdown integrity mode" "Lockdown mode is '${LOCKDOWN:-unavailable}'. Run 'rpm-ostree kargs --append-if-missing=lockdown=integrity'"
+        fail "Kernel lockdown integrity mode" "Lockdown mode is '${LOCKDOWN:-unavailable}'. $(ublue-bootc-compat kargs hint '--append-if-missing=lockdown=integrity')"
     fi
 
     # 7. Kexec disabled (no sysctl means the kernel was built without kexec)
@@ -308,7 +308,7 @@ check-anticheat:
     if [[ $KEXEC == 1 ]]; then
         pass "Kexec disabled"
     else
-        fail "Kexec disabled" "Run 'rpm-ostree kargs --append-if-missing=sysctl.kernel.kexec_load_disabled=1'"
+        fail "Kexec disabled" "$(ublue-bootc-compat kargs hint '--append-if-missing=sysctl.kernel.kexec_load_disabled=1')"
     fi
 
     # 8. BPF LSM active
@@ -318,7 +318,7 @@ check-anticheat:
     elif [[ -z $LSMS ]]; then
         fail "BPF LSM active" "Couldn't read the active LSMs from /sys/kernel/security/lsm"
     else
-        fail "BPF LSM active" "Active LSMs: ${LSMS}. Run 'rpm-ostree kargs --append-if-missing=lsm=${LSMS},bpf'"
+        fail "BPF LSM active" "Active LSMs: ${LSMS}. $(ublue-bootc-compat kargs hint "--append-if-missing=lsm=${LSMS},bpf")"
     fi
 
     echo

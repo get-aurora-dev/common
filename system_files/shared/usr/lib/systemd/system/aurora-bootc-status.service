@@ -1,0 +1,12 @@
+[Unit]
+Description=Cache bootc status for unprivileged readers
+Documentation=https://github.com/bootc-dev/bootc/issues/409
+ConditionPathExists=/usr/bin/bootc
+Before=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/aurora-bootc-status-cache
+
+[Install]
+WantedBy=multi-user.target
