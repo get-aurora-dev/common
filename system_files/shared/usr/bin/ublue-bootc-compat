@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+# Choose a system update backend and answer status questions for Aurora scripts.
+# bootc is preferred. rpm-ostree is a fallback only where it can still act.
+set -euo pipefail
+
+CMDLINE_FILE=${UBLUE_BOOTC_CMDLINE_FILE:-/proc/cmdline}
+
+warn() {
+    printf 'WARNING: %s\n' "$*" >&2
+}
+
+host_backend() {
+    if systemd-detect-virt --container -q; then
+        printf 'container\n'
+    elif grep -qE '(^|[[:space:]])composefs=' "$CMDLINE_FILE"; then
+        printf 'composefs\n'
+    elif grep -qE '(^|[[:space:]])ostree=' "$CMDLINE_FILE"; then
+        printf 'ostree\n'
+    else
+        printf 'unbooted\n'
+    fi
+}
+
+bootc_status() {
+    local output
+    if [[ $EUID -eq 0 ]]; then
+        output=$(bootc status --json 2>&1) || return 1
+    else
+        output=$(sudo bootc status --json 2>&1) || return 1
+    fi
+
+    # A first boot can print a mount hint before the JSON. Keep the JSON only.
+    output=$(printf '%s\n' "$output" | sed -n '/^{/,$p')
+    printf '%s\n' "$output" | jq -e '.status | type == "object"' >/dev/null 2>&1 || return 1
+    printf '%s\n' "$output"
+}
+
+bootc_incompatible() {
+    local status="$1" booted staged
+    booted=$(jq -r '.status.booted.incompatible? // false' <<<"$status")
+    staged=$(jq -r '.status.staged.incompatible? // false' <<<"$status")
+    [[ "$booted" == true || "$staged" == true ]]
+}
+
+can_bootc() {
+    local host status
+    host=$(host_backend)
+    case "$host" in
+        composefs|ostree) ;;
+        container)
+            warn "Running inside a container; there is no host system to update."
+            printf 'unavailable\n'
+            return 1
+            ;;
+        *)
+            warn "Not booted into an Aurora deployment."
+            printf 'unavailable\n'
+            return 1
+            ;;
+    esac
+
+    if command -v bootc >/dev/null 2>&1; then
+        if ! status=$(bootc_status); then
+            warn "bootc status is unavailable; bootc cannot manage this deployment."
+        elif bootc_incompatible "$status"; then
+            warn "This deployment has local rpm-ostree modifications; bootc cannot manage it."
+        else
+            printf 'bootc\n'
+            return 0
+        fi
+    else
+        warn "bootc is not installed."
+    fi
+
+    # A composefs deployment has no rpm-ostree path. An ostree deployment does.
+    if [[ "$host" == ostree ]] && command -v rpm-ostree >/dev/null 2>&1; then
+        printf 'rpm-ostree\n'
+        return 0
+    fi
+
+    warn "No usable system backend is available."
+    printf 'unavailable\n'
+    return 1
+}
+
+upgrade() {
+    local backend
+    backend=$(can_bootc) || return 1
+    case "$backend" in
+        bootc)
+            sudo bootc upgrade
+            ;;
+        rpm-ostree)
+            warn "bootc cannot upgrade this deployment; using rpm-ostree."
+            rpm-ostree upgrade
+            ;;
+        *)
+            warn "No usable system backend; skipping upgrade."
+            return 1
+            ;;
+    esac
+}
+
+status_json() {
+    local status
+    if status=$(bootc_status); then
+        printf '%s\n' "$status"
+    else
+        warn "bootc status is unavailable."
+        return 1
+    fi
+}
+
+signature() {
+    local status sig
+    if status=$(bootc_status); then
+        sig=$(jq -r 'if .status.booted == null then "unknown" else (.status.booted.image.image.signature? // "unsigned") end' <<<"$status")
+        case "$sig" in
+            containerPolicy|'{'*) printf 'signed\n' ;;
+            insecure|unsigned) printf 'unsigned\n' ;;
+            unknown) printf 'unknown\n' ;;
+            *)
+                warn "Unrecognized bootc signature state: $sig"
+                printf 'unknown\n'
+                ;;
+        esac
+        return 0
+    fi
+
+    if command -v rpm-ostree >/dev/null 2>&1; then
+        if [[ $(rpm-ostree status --booted 2>/dev/null) == *signed* ]]; then
+            printf 'signed\n'
+        else
+            printf 'unsigned\n'
+        fi
+        return 0
+    fi
+
+    warn "No status source is available; image signature state is unknown."
+    printf 'unknown\n'
+}
+
+usage() {
+    cat <<'EOF'
+Usage: ublue-bootc-compat <command>
+
+Commands:
+  can-bootc   Print bootc, rpm-ostree, or unavailable
+  upgrade     Upgrade the host with the best available backend
+  status      Print bootc status JSON
+  signature   Print signed, unsigned, or unknown
+EOF
+}
+
+case "${1:-can-bootc}" in
+    can-bootc) can_bootc ;;
+    upgrade) upgrade ;;
+    status) status_json ;;
+    signature) signature ;;
+    -h|--help|help) usage ;;
+    *)
+        warn "Unknown command: ${1:-}"
+        usage >&2
+        exit 2
+        ;;
+esac
