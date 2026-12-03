@@ -1,6 +1,6 @@
 [Unit]
 Description=Configure system
-Wants=aurora-bootc-status.service
+After=rpm-ostreed.service
 Before=systemd-user-sessions.service
 
 [Service]

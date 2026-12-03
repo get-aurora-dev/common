@@ -8,14 +8,44 @@ update:
 
     set -eou pipefail
 
-    for SERVICE in uupd.service rpm-ostreed-automatic.service; do
-        if systemctl is-active --quiet "$SERVICE"; then
-            echo "automatic updates are currently running, use \`journalctl -fexu $SERVICE\` to see logs"
-            exit 1
-        fi
-    done
+    if systemctl cat -- uupd.timer &> /dev/null; then
+        SERVICE="uupd.service"
+    else
+        SERVICE="rpm-ostreed-automatic.service"
+    fi
+    if systemctl is-active --quiet "$SERVICE"; then
+        echo "automatic updates are currently running, use \`journalctl -fexu $SERVICE\` to see logs"
+        exit 1
+    fi
 
-    ublue-bootc-compat upgrade || exit 1
+    if systemd-detect-virt --container -q; then
+      echo "Running inside a container environment, nothing to upgrade"
+      exit 1
+    elif grep -q -E "(^|\s)composefs=.*\S" /proc/cmdline; then
+      IS_COMPOSEFS="true"
+      IS_OSTREE="false"
+    elif grep -q -E "(^|\s)ostree=.*\S" /proc/cmdline; then
+      IS_COMPOSEFS="false"
+      IS_OSTREE="true"
+    else
+      echo "Not booted, nothing to upgrade."
+      exit 1
+    fi
+
+    if [[ "${IS_COMPOSEFS}" == "true" ]]; then
+        sudo bootc upgrade
+
+    elif [[ "${IS_OSTREE}" == "true" ]]; then
+        # Without password would be nice
+        # https://github.com/bootc-dev/bootc/issues/409
+        # https://github.com/get-aurora-dev/common/issues/270
+        INCOMPAT=$(ublue-bootc-incompatible) || exit 1
+        if [[ "${INCOMPAT}" == "true" ]]; then
+            rpm-ostree upgrade
+        else
+            sudo bootc upgrade
+        fi
+    fi
 
     # Updates system Flatpaks
     if flatpak remotes | grep -q system; then
@@ -37,7 +67,9 @@ alias auto-update := toggle-updates
 toggle-updates ACTION="prompt":
     #!/usr/bin/bash
     CURRENT_STATE="disabled"
-    if systemctl is-enabled -q uupd.timer || systemctl is-enabled -q rpm-ostreed-automatic.timer; then
+    if systemctl is-enabled -q rpm-ostreed-automatic.timer; then
+        CURRENT_STATE="enabled"
+    elif systemctl is-enabled -q uupd.timer; then
         CURRENT_STATE="enabled"
     fi
 
@@ -45,15 +77,15 @@ toggle-updates ACTION="prompt":
     SELECTED_OPTION="$(gum choose --header="Toggle automatic updates?" "Enable" "Disable" "Cancel")"
     [[ "${SELECTED_OPTION}" == "Cancel" || "${SELECTED_OPTION}" == "" ]] && exit 0
 
-    if systemctl is-enabled -q rpm-ostreed-automatic.timer && ! systemctl is-enabled -q uupd.timer; then
-        TIMER="rpm-ostreed-automatic.timer"
-    else
+    if systemctl cat -- uupd.timer &> /dev/null; then
         TIMER="uupd.timer"
+    else
+        TIMER="rpm-ostreed-automatic.timer"
     fi
     if [ "${SELECTED_OPTION}" == "Enable" ] ; then
-        sudo systemctl enable --now "$TIMER"
+        sudo systemctl enable "$TIMER"
         echo "Updates have been enabled"
     elif [ "${SELECTED_OPTION}" == "Disable" ] ; then
-        sudo systemctl disable --now "$TIMER"
+        sudo systemctl disable "$TIMER"
         echo "Updates have been disabled"
     fi

@@ -8,9 +8,4 @@ changelogs:
       echo "$CONTENT" | glow -
 
 changelogs-fedora:
-    #!/usr/bin/bash
-    if command -v rpm-ostree >/dev/null 2>&1; then
-        rpm-ostree db diff --changelogs
-    else
-        echo "WARNING: rpm-ostree db diff is unavailable and bootc has no package-level changelog equivalent. Use 'ujust changelogs' for release notes." >&2
-    fi
+    rpm-ostree db diff --changelogs

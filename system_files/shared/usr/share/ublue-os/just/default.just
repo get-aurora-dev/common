@@ -54,11 +54,7 @@ clean-system:
     flatpak uninstall --unused
 
     if [[ -f /run/ostree-booted ]]; then
-      if command -v rpm-ostree >/dev/null 2>&1; then
-        rpm-ostree cleanup -bm
-      else
-        echo "WARNING: rpm-ostree is unavailable; skipping cleanup." >&2
-      fi
+      rpm-ostree cleanup -bm
     fi
 
     if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then

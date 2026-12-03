@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Own bootc-first kernel argument policy for Aurora scripts.
+set -euo pipefail
+
+CMDLINE_FILE=${UBLUE_CMDLINE_FILE:-/proc/cmdline}
+
+warn() {
+    printf 'WARNING: %s\n' "$*" >&2
+}
+
+usage() {
+    cat <<'EOF'
+Usage: ublue-kargs <get|set|remove|hint> [args...]
+  get              Print the running kernel arguments
+  set SOURCE ARG.. Set kernel arguments, bootc first
+  remove ARG       Remove a kernel argument owned by rpm-ostree
+  hint OP          Print a ready-to-run command for an rpm-ostree operation
+EOF
+}
+
+bootc_kargs_supported() {
+    command -v bootc >/dev/null 2>&1 || return 1
+    bootc loader-entries set-options-for-source --help >/dev/null 2>&1
+}
+
+run_bootc() {
+    if [[ $EUID -eq 0 ]]; then
+        bootc "$@"
+    else
+        sudo bootc "$@"
+    fi
+}
+
+kargs_get() {
+    cat "$CMDLINE_FILE"
+}
+
+kargs_set() {
+    local source="${1:-}" options karg
+    [[ -n $source ]] || { warn "kargs set needs a source."; exit 2; }
+    shift
+    (( $# > 0 )) || { warn "kargs set needs at least one kernel argument."; exit 2; }
+    options="$*"
+
+    if bootc_kargs_supported; then
+        run_bootc loader-entries set-options-for-source --source "$source" --options "$options"
+        return 0
+    fi
+
+    if command -v rpm-ostree >/dev/null 2>&1; then
+        local args=()
+        for karg in "$@"; do
+            args+=("--append-if-missing=$karg")
+        done
+        warn "bootc cannot manage per-machine kargs here; using rpm-ostree."
+        rpm-ostree kargs "${args[@]}"
+        return 0
+    fi
+
+    warn "No tool can set kernel arguments: $options"
+    return 1
+}
+
+kargs_remove() {
+    local karg="${1:-}"
+    [[ -n $karg ]] || { warn "kargs remove needs a kernel argument."; exit 2; }
+    if command -v rpm-ostree >/dev/null 2>&1; then
+        rpm-ostree kargs "--delete-if-present=$karg"
+        return 0
+    fi
+    warn "bootc cannot remove '$karg' from another source; remove it from the image."
+    return 1
+}
+
+kargs_hint() {
+    local op="${1:-}" karg
+    [[ -n $op ]] || { warn "kargs hint needs an operation."; exit 2; }
+    karg=${op#*=}
+    case "$op" in
+        --delete*|*remove*)
+            if command -v rpm-ostree >/dev/null 2>&1; then
+                printf 'rpm-ostree kargs %s\n' "$op"
+            else
+                printf 'Remove %s from the image; bootc cannot remove kargs owned by another source.\n' "$karg"
+            fi
+            ;;
+        *)
+            if bootc_kargs_supported; then
+                printf 'sudo bootc loader-entries set-options-for-source --source aurora-eac --options "%s"\n' "$karg"
+            elif command -v rpm-ostree >/dev/null 2>&1; then
+                printf 'rpm-ostree kargs %s\n' "$op"
+            else
+                printf 'Add %s to the image; no tool here can set kernel arguments.\n' "$karg"
+            fi
+            ;;
+    esac
+}
+
+case "${1:-}" in
+    get) shift; kargs_get ;;
+    set) shift; kargs_set "$@" ;;
+    remove) shift; kargs_remove "${1:-}" ;;
+    hint) shift; kargs_hint "${1:-}" ;;
+    -h|--help|help) usage ;;
+    *)
+        warn "Unknown command: ${1:-}"
+        usage >&2
+        exit 2
+        ;;
+esac
