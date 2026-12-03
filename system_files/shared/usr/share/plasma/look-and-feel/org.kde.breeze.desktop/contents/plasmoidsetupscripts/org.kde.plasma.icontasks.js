@@ -1,3 +1,4 @@
+/* global applet */
 // Default pinned apps for newly created task managers, e.g. Add Panel > Default Panel.
 // Plasma's built-in default pins Discover, which we don't ship.
 // This lives in Breeze because all global themes fall back to it, so it isn't limited to the Aurora themes.
