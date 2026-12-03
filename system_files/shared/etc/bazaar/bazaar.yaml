@@ -4,8 +4,5 @@ yaml-blocklist-paths:
 curated-config-paths:
   - /run/host/etc/bazaar/curated.yaml
 
-# Open on our curated page instead of Flathub's explore page
-start-on-curated: true
-
 # We already have background updates via uupd
 hide-auto-update-options: true
