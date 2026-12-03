@@ -1,8 +1,12 @@
 # https://gitlab.gnome.org/World/bazaar/-/blob/main/docs/example.yaml?ref_type=heads
 # https://gitlab.gnome.org/World/bazaar/-/blob/main/docs/overview.md?ref_type=heads
 
-# Don't put apps without branding colors into a "featured-carousel" it looks bad
-# on list: sections of 12 apps look nice at all window widths
+# Guidelines:
+# - Don't put apps without branding colors into a "featured-carousel", it looks bad.
+# - Sections of 12 apps look nice at all window widths, use overflow-count for longer lists.
+# - Don't list apps that are preinstalled or blocklisted (see blocklist.yaml).
+# - Keep the most popular / most useful apps at the top of each list.
+
 rows:
   - banner:
       height: 200
@@ -19,200 +23,275 @@ rows:
       dark-color: "#343437"
 
   - section:
-      overflow-count: 4
-      title: "Our favorite applications"
-      # Directly features an install button on the card, use when a section has little apps.
-      list-type: rich
+      title: "Aurora Recommends"
+      subtitle:
+        string: |
+          Hand-picked apps to get you started
       appids:
         list:
+          # Mix well-known essentials with a few lesser known gems
+          - org.libreoffice.LibreOffice
+          - org.localsend.localsend_app
+          - org.kde.kdenlive
+          - com.obsproject.Studio
+          - com.bitwarden.desktop
+          - md.obsidian.Obsidian
+          - app.drey.Warp
+          - org.kde.marknote
+          - org.kde.krita
+          - org.kde.itinerary
+          - io.gitlab.theevilskeleton.Upscaler
+          - org.videolan.VLC
+
+  - section:
+      title: "Just for Fun"
+      subtitle:
+        string: |
+          Because not everything has to be productive
+      appids:
+        list:
+          - org.leocad.LeoCAD
+          - org.kde.knights
+          - org.kde.kolf
           - io.github.Micro856.KittiesGtk
           - io.github.vani_tty1.memerist
           - io.github.halfmexican.Mingle
-          - com.github.PintaProject.Pinta
-          - org.kde.audiotube
-          - io.github.pleromix.IceBox
-          - io.github.nozwock.Packet
-          - com.github.ADBeveridge.Raider
-          - rocks.shy.VacuumTube
-          - re.sonny.Eloquent
-
-  - section:
-      title: "Games"
-      subtitle:
-        string: |
-          "Oh hey, you’re finally awake."
-      overflow-count: 8
-      list-type: rich
-      appids:
-        list:
-          - com.valvesoftware.Steam
-          - org.prismlauncher.PrismLauncher
-          - com.heroicgameslauncher.hgl
-          - com.epicgames.launcher
-          - dev.eden_emu.eden
-          - org.azahar_emu.Azahar
-          - io.github.Faugus.faugus-launcher
-          - net.lutris.Lutris
-          - net.pcsx2.PCSX2
-          - app.xemu.xemu
-          - io.github.radiolamp.mangojuice
-          - at.vintagestory.VintageStory
-          - com.dec05eba.gpu_screen_recorder
-          - com.discordapp.Discord
-          - com.etlegacy.ETLegacy
-          - com.github.Matoking.protontricks
-          - com.github._0negal.Viper
-          - com.github.k4zmu2a.spacecadetpinball
-          - com.parsecgaming.parsec
-          - com.pokemmo.PokeMMO
-          - com.realm667.Wolfenstein_Blade_of_Agony
-          - com.snes9x.Snes9x
-          - com.supermodel3.Supermodel
-          - com.valvesoftware.SteamLink
-          - dev.goats.xivlauncher
-          - info.cemu.Cemu
-          - io.github.dosbox-staging
-          - io.github.doukutsu_rs.doukutsu-rs
-          - io.github.shiiion.primehack
-          - io.github.stella_emu.Stella
-          - io.itch.itch
-          - io.mgba.mGBA
-          - io.mrarm.mcpelauncher
-          - net.davidotek.pupgui2
-          - net.hhoney.rota
-          - net.kuribo64.melonDS
-          - net.retrodeck.retrodeck
-          - net.rpcs3.RPCS3
-          - net.stabyourself.nottetris2
-          - net.supertuxkart.SuperTuxKart
-          - org.DolphinEmu.dolphin-emu
-          - org.endlessaccess.threadbare
-          - org.kartkrew.RingRacers
-          - org.libretro.RetroArch
-          - org.mamedev.MAME
-          - org.openmw.OpenMW
-          - org.ppsspp.PPSSPP
-          - org.scummvm.ScummVM
-          - org.srb2.SRB2
-          - org.srb2.SRB2Kart
-          - org.supertuxproject.SuperTux
-          - org.vinegarhq.Sober
-          - org.zdoom.Raze
-          - org.zdoom.UZDoom
-          - rs.ruffle.Ruffle
-          - sh.ppy.osu
-          - uk.co.powdertoy.tpt
-
-  - section:
-      title: "Content Creation"
-      subtitle:
-        string: |
-          Create your first donut or make some tunes
-      list-type: rich
-      overflow-count: 4
-      appids:
-        list:
-          - org.kde.krita
-          - com.obsproject.Studio
-          - org.blender.Blender
-          - org.kde.kdenlive
-          - org.ardour.Ardour
-          - org.inkscape.Inkscape
-          - org.audacityteam.Audacity
-          - com.inochi2d.inochi-session
-          - org.gimp.GIMP
-          - org.darktable.Darktable
-          - com.feaneron.Boatswain
-          - org.darktable.Darktable
-
-  - section:
-      title: "Music & Media"
-      subtitle:
-        string: |
-          "Is this the real life? Is this just fantasy?"
-      appids:
-        list:
-          - org.kde.elisa
-          - com.spotify.Client
-          - com.mastermindzh.tidal-hifi
-          - org.videolan.VLC
-          - tv.plex.PlexDesktop
-          - org.kde.kasts
-          - org.kde.arianna
-          - com.plexamp.Plexamp
-          - io.github.mhogomchungu.media-downloader
-          - com.github.wwmm.easyeffects
-          - me.timschneeberger.jdsp4linux
-          - org.jellyfin.JellyfinDesktop
-          - tv.kodi.Kodi
-
-  - section:
-      title: "Developer Tools"
-      subtitle:
-        string: |
-          "Developers, developers, developers"
-      overflow-count: 4
-      appids:
-        list:
-          - org.kde.kwi
-          - io.podman_desktop.PodmanDesktop
-          - me.iepure.devtoolbox
-          - org.gnome.Builder
-          - org.kde.kdevelop
-          - org.gitfourchette.gitfourchette
-          - com.mardojai.ForgeSparks
-          - com.github.marhkb.Pods
-          - cc.arduino.IDE2
-          - io.github.plrigaux.sysd-manager
-          - io.kinvolk.Headlamp
-
-  - section:
-      title: "Utilities"
-      subtitle:
-        string: |
-          Stuff you didn't need until now
-      overflow-count: 12
-      appids:
-        list:
-          - app.drey.Warp
-          - org.localsend.localsend_app
-          - com.github.zocker_160.SyncThingy
-          - org.keepassxc.KeePassXC
-          - io.github.nokse22.asciidraw
-          - org.fedoraproject.MediaWriter
-          - org.gnome.gitlab.YaLTeR.VideoTrimmer
-          - org.raspberrypi.rpi-imager
-          - org.kde.optiimage
-          - de.leopoldluley.Clapgrep
-          - org.mozilla.vpn
-          - com.protonvpn.www
-          - hu.irl.cameractrls
-          - org.gnome.gitlab.YaLTeR.Identity
-          - io.github.BuddySirJava.SSH-Studio
-          - au.stevetech.yafi
-          - io.github.pwr_solaar.solaar
           - com.infinipaint.infinipaint
-          - org.gabmus.whatip
-          - io.missioncenter.MissionCenter
+          - io.github.nokse22.asciidraw
+
+  - section:
+      title: "Communication"
+      subtitle:
+        string: |
+          Stay in touch with friends, family and colleagues
+      appids:
+        list:
+          - org.signal.Signal
+          - com.discordapp.Discord
+          - org.telegram.desktop
+          - com.slack.Slack
+          - us.zoom.Zoom
+          - com.github.IsmaelMartinez.teams_for_linux
+          - im.riot.Riot
+          - org.gajim.Gajim
+          - org.kde.tokodon
+          - dev.vencord.Vesktop
+          - com.rtosta.zapzap
 
   - section:
       title: "Office & Productivity"
       subtitle:
         string: |
-          Let's do some work
+          Documents, notes, passwords and planning
+      overflow-count: 12
       appids:
         list:
-        - com.collaboraoffice.Office
-        - com.slack.Slack
-        - md.obsidian.Obsidian
-        - org.onlyoffice.desktopeditors
-        - org.libreoffice.LibreOffice
-        - io.github.alainm23.planify
-        - io.github.nokse22.Exhibit
-        - io.gitlab.theevilskeleton.Upscaler
-        - com.bambulab.BambuStudio
-        - com.github.IsmaelMartinez.teams_for_linux
-        - com.super_productivity.SuperProductivity
+          - org.libreoffice.LibreOffice
+          - org.onlyoffice.desktopeditors
+          - com.collaboraoffice.Office
+          - md.obsidian.Obsidian
+          - net.cozic.joplin_desktop
+          - com.logseq.Logseq
+          - com.bitwarden.desktop
+          - org.keepassxc.KeePassXC
+          - io.github.alainm23.planify
+          - com.super_productivity.SuperProductivity
+          - org.zotero.Zotero
+          - com.github.xournalpp.xournalpp
+          - org.kde.komodo
+          - org.gottcode.FocusWriter
+          - org.kde.kile
+          - org.kde.akregator
+
+  - section:
+      title: "Graphics & Creativity"
+      subtitle:
+        string: |
+          Draw, design, model, edit and stream
+      overflow-count: 12
+      appids:
+        list:
+          - org.kde.krita
+          - org.blender.Blender
+          - org.kde.kdenlive
+          - org.gimp.GIMP
+          - org.inkscape.Inkscape
+          - com.obsproject.Studio
+          - org.darktable.Darktable
+          - org.kde.digikam
+          - org.audacityteam.Audacity
+          - org.ardour.Ardour
+          - org.shotcut.Shotcut
+          - fr.handbrake.ghb
+          - org.kde.glaxnimate
+          - graphics.friction.Friction
+          - org.beeref.BeeRef
+          - com.github.PintaProject.Pinta
+          - io.gitlab.theevilskeleton.Upscaler
+          - io.github.nokse22.Exhibit
+          - com.bambulab.BambuStudio
+          - com.inochi2d.inochi-session
+          - com.feaneron.Boatswain
+
+  - section:
+      title: "Music & Video"
+      subtitle:
+        string: |
+          Stream, play and fine-tune your media
+      overflow-count: 12
+      appids:
+        list:
+          - com.spotify.Client
+          - org.videolan.VLC
+          - org.jellyfin.JellyfinDesktop
+          - tv.plex.PlexDesktop
+          - com.plexamp.Plexamp
+          - tv.kodi.Kodi
+          - org.kde.elisa
+          - org.strawberrymusicplayer.strawberry
+          - com.mastermindzh.tidal-hifi
+          - org.kde.audiotube
+          - org.kde.kasts
+          - com.github.wwmm.easyeffects
+          - me.timschneeberger.jdsp4linux
+          - org.kde.arianna
+          - io.github.mhogomchungu.media-downloader
+          - rocks.shy.VacuumTube
+
+  - section:
+      title: "Gaming"
+      subtitle:
+        string: |
+          Launchers, tools, emulators and open source games
+      overflow-count: 12
+      appids:
+        list:
+          # Launchers & tools
+          - com.valvesoftware.Steam
+          - com.heroicgameslauncher.hgl
+          - net.lutris.Lutris
+          - org.prismlauncher.PrismLauncher
+          - com.usebottles.bottles
+          - io.github.Faugus.faugus-launcher
+          - net.davidotek.pupgui2
+          - com.github.Matoking.protontricks
+          - io.github.radiolamp.mangojuice
+          - com.dec05eba.gpu_screen_recorder
+          - com.valvesoftware.SteamLink
+          - com.parsecgaming.parsec
+          - io.itch.itch
+          - com.epicgames.launcher
+          - org.vinegarhq.Sober
+          - io.mrarm.mcpelauncher
+          - dev.goats.xivlauncher
+          - com.github._0negal.Viper
+          # Emulators
+          - org.libretro.RetroArch
+          - net.retrodeck.retrodeck
+          - org.DolphinEmu.dolphin-emu
+          - net.pcsx2.PCSX2
+          - net.rpcs3.RPCS3
+          - org.ppsspp.PPSSPP
+          - info.cemu.Cemu
+          - dev.eden_emu.eden
+          - org.azahar_emu.Azahar
+          - net.kuribo64.melonDS
+          - io.mgba.mGBA
+          - app.xemu.xemu
+          - com.snes9x.Snes9x
+          - org.mamedev.MAME
+          - com.supermodel3.Supermodel
+          - io.github.shiiion.primehack
+          - io.github.stella_emu.Stella
+          - io.github.dosbox-staging
+          - org.scummvm.ScummVM
+          - rs.ruffle.Ruffle
+          # Games
+          - at.vintagestory.VintageStory
+          - sh.ppy.osu
+          - net.supertuxkart.SuperTuxKart
+          - com.pokemmo.PokeMMO
+          - org.openmw.OpenMW
+          - org.zdoom.UZDoom
+          - org.zdoom.Raze
+          - com.etlegacy.ETLegacy
+          - com.realm667.Wolfenstein_Blade_of_Agony
+          - org.kartkrew.RingRacers
+          - org.srb2.SRB2
+          - org.srb2.SRB2Kart
+          - org.supertuxproject.SuperTux
+          - io.github.doukutsu_rs.doukutsu-rs
+          - com.github.k4zmu2a.spacecadetpinball
+          - net.hhoney.rota
+          - net.stabyourself.nottetris2
+          - org.endlessaccess.threadbare
+          - uk.co.powdertoy.tpt
+
+  - section:
+      title: "Developer Tools"
+      subtitle:
+        string: |
+          Containers, Kubernetes, databases, APIs and more
+      overflow-count: 12
+      appids:
+        list:
+          - io.podman_desktop.PodmanDesktop
+          - com.github.marhkb.Pods
+          - io.github.dvlv.boxbuddyrs
+          - io.kinvolk.Headlamp
+          - io.dbeaver.DBeaverCommunity
+          - com.usebruno.Bruno
+          - rest.insomnia.Insomnia
+          - io.github.shiftey.Desktop
+          - org.gitfourchette.gitfourchette
+          - me.iepure.devtoolbox
+          - org.gnome.Builder
+          - org.kde.kdevelop
+          - org.wireshark.Wireshark
+          - org.kde.kjournaldbrowser
+          - org.kde.okteta
+          - cc.arduino.IDE2
+          - io.github.plrigaux.sysd-manager
+          - com.jeffser.Alpaca
+          - com.mardojai.ForgeSparks
+          - org.kde.kwi
+
+  - section:
+      title: "Utilities"
+      subtitle:
+        string: |
+          Small tools you'll be glad to have
+      overflow-count: 12
+      appids:
+        list:
+          - org.localsend.localsend_app
+          - app.drey.Warp
+          - io.github.nozwock.Packet
+          - com.rustdesk.RustDesk
+          - com.github.zocker_160.SyncThingy
+          - it.mijorus.gearlever
+          - io.github.peazip.PeaZip
+          - org.kde.isoimagewriter
+          - org.fedoraproject.MediaWriter
+          - org.raspberrypi.rpi-imager
+          - org.mozilla.vpn
+          - com.protonvpn.www
+          - org.kde.kleopatra
+          - org.kde.keysmith
+          - org.kde.krecorder
+          - io.github.pwr_solaar.solaar
+          - hu.irl.cameractrls
+          - au.stevetech.yafi
+          - io.github.BuddySirJava.SSH-Studio
+          - com.github.ADBeveridge.Raider
+          - io.github.pleromix.IceBox
+          - org.kde.optiimage
+          - org.gnome.gitlab.YaLTeR.VideoTrimmer
+          - org.gnome.gitlab.YaLTeR.Identity
+          - de.leopoldluley.Clapgrep
+          - re.sonny.Eloquent
+          - org.gabmus.whatip
+          - io.missioncenter.MissionCenter
 
   - section:
       subtitle:
@@ -220,4 +299,3 @@ rows:
           [Contribute to this page by adding your favorite apps](https://github.com/get-aurora-dev/common/blob/main/system_files/shared/etc/bazaar/curated.yaml)
 
           [Built with ❤️ from contributors around the world](https://www.youtube.com/watch?v=K0HSD_i2DvA)
-
