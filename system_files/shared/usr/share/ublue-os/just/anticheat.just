@@ -91,8 +91,14 @@ check-anticheat ACTION="":
         done
         return 1
     }
+    # Printed last, on the check and on --set-kargs and --unset-kargs
+    gaming_note() {
+        echo
+        echo "If you want to use gaming stores (like Heroic) from flatpak, there are some extra steps needed, please read more at https://docs.getaurora.dev/guides/gaming"
+    }
     refuse() {
         echo "${red}${bold}${1}${normal}"
+        gaming_note
         exit 1
     }
 
@@ -192,6 +198,7 @@ check-anticheat ACTION="":
             else
                 echo "None of EAC's kernel arguments are set.${reboot_note}"
             fi
+            gaming_note
             exit 0
         fi
         prompt="Set EAC's kernel arguments? [y/N] "
@@ -207,12 +214,14 @@ check-anticheat ACTION="":
         [[ -t 0 ]] || echo
         if [[ ! ${REPLY,,} =~ ^y(es)?$ ]]; then
             echo "Cancelled. Nothing was changed."
+            gaming_note
             exit 0
         fi
         rpm-ostree kargs "${KARGS_FIX[@]}" || refuse "rpm-ostree couldn't change the kernel arguments. Nothing was changed."
         echo "Done. Reboot to apply, then run 'ujust check-anticheat' to check."
         if [[ $ACTION == --set-kargs ]]; then
             echo "If it doesn't boot, hold Shift or press Esc as it starts to open the boot menu, pick the previous entry, then run 'ujust check-anticheat --unset-kargs'."
+            gaming_note
         fi
         exit 0
     }
@@ -549,3 +558,5 @@ check-anticheat ACTION="":
             echo "EAC's kernel arguments are set for the next boot. Reboot to apply them."
         fi
     fi
+
+    gaming_note
