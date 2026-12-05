@@ -36,21 +36,10 @@ update:
         sudo bootc upgrade
 
     elif [[ "${IS_OSTREE}" == "true" ]]; then
-      # Without password would be nice
-      # https://github.com/bootc-dev/bootc/issues/409
-      # https://github.com/get-aurora-dev/common/issues/270
-      # bootc status can might prefix the output from `mount`
-      STATUS=$(sudo bootc status --json 2> /dev/null | jq ".status")
-
-      STAGED_INCOMPAT=$(echo "${STATUS}" | jq ".staged.incompatible")
-      BOOTED_INCOMPAT=$(echo "${STATUS}" | jq ".booted.incompatible")
-
-      if [[ "${STAGED_INCOMPAT}" == "true" || ( "${BOOTED_INCOMPAT}" == "true" && -z "${STAGED_INCOMPAT}" ) || "${BOOTED_INCOMPAT}" == "true" ]]; then
-          INCOMPAT="true"
-      else
-          INCOMPAT="false"
-      fi
-
+        # Without password would be nice
+        # https://github.com/bootc-dev/bootc/issues/409
+        # https://github.com/get-aurora-dev/common/issues/270
+        INCOMPAT=$(ublue-bootc-incompatible) || exit 1
         if [[ "${INCOMPAT}" == "true" ]]; then
             rpm-ostree upgrade
         else

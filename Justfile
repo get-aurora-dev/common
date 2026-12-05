@@ -28,6 +28,11 @@ fix:
     echo "Fixing syntax: Justfile"
     {{ just }} --unstable --fmt -f Justfile || { exit 1; }
 
+# Run focused stubbed tests for ublue-bootc-incompatible and ublue-kargs
+test:
+    #!/usr/bin/env bash
+    bash tests/bootc-first.sh
+
 # Inspect the directory structure of an OCI image
 tree IMAGE="localhost/aurora-common:latest":
     echo "FROM alpine:latest" > TreeContainerfile

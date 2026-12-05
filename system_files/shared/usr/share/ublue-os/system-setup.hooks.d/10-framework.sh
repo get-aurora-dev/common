@@ -11,29 +11,34 @@ VEN_ID="$(cat /sys/devices/virtual/dmi/id/chassis_vendor)"
 BIOS_VERSION="$(cat /sys/devices/virtual/dmi/id/bios_version 2>/dev/null)"
 
 # GLOBAL
-KARGS=$(rpm-ostree kargs)
-NEEDED_KARGS=()
+KARGS="$(ublue-kargs get)"
+KARGS_CHANGED=0
 echo "Current kargs: $KARGS"
 
 if [[ $KARGS =~ "nomodeset" ]]; then
 	echo "Removing nomodeset"
-	NEEDED_KARGS+=("--delete-if-present=nomodeset")
+	if ublue-kargs remove nomodeset; then
+		KARGS_CHANGED=1
+	else
+		echo "WARNING: nomodeset is still present; remove it from the image or with rpm-ostree."
+	fi
 fi
 
 if [[ ":Framework:" =~ :$VEN_ID: ]]; then
 	if [[ "GenuineIntel" == "$CPU_VENDOR" ]]; then
 		if [[ ! $KARGS =~ "hid_sensor_hub" ]]; then
 			echo "Intel Framework Laptop detected, applying needed keyboard fix"
-			NEEDED_KARGS+=("--append-if-missing=module_blacklist=hid_sensor_hub")
+			if ublue-kargs set aurora-framework module_blacklist=hid_sensor_hub; then
+				KARGS_CHANGED=1
+			else
+				echo "WARNING: could not set module_blacklist=hid_sensor_hub; add it to the image."
+			fi
 		fi
 	fi
 fi
 
-#shellcheck disable=SC2128
-if [[ -n "$NEEDED_KARGS" ]]; then
-	echo "Found needed karg changes, applying the following: ${NEEDED_KARGS[*]}"
-	plymouth display-message --text="Updating kargs - Please wait, this may take a while" || true
-	rpm-ostree kargs "${NEEDED_KARGS[*]}" --reboot || exit 1
+if (( KARGS_CHANGED )); then
+	plymouth display-message --text="Updating kargs - reboot to apply" || true
 else
 	echo "No karg changes needed"
 fi

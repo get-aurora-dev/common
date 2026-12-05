@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Print true when the next deployment cannot be managed by bootc, false otherwise.
+set -euo pipefail
+
+warn() {
+    printf 'WARNING: %s\n' "$*" >&2
+}
+
+if [[ $EUID -eq 0 ]]; then
+    status_output=$(bootc status --json 2>&1) || {
+        warn "bootc status failed"
+        exit 1
+    }
+else
+    status_output=$(sudo bootc status --json 2>&1) || {
+        warn "bootc status failed"
+        exit 1
+    }
+fi
+
+# bootc can print a mount hint before the JSON on the first boot.
+json=$(printf '%s\n' "$status_output" | sed -n '/^{/,$p')
+
+if ! printf '%s\n' "$json" | jq -e '.status | type == "object"' >/dev/null 2>&1; then
+    warn "bootc status has no status object"
+    exit 1
+fi
+
+printf '%s\n' "$(printf '%s\n' "$json" | jq -r '(.status.staged.incompatible? // false) or (.status.booted.incompatible? // false)')"
