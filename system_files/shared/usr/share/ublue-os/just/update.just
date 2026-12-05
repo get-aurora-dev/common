@@ -100,3 +100,36 @@ toggle-updates ACTION="prompt":
         sudo systemctl disable "$TIMER"
         echo "Updates have been disabled"
     fi
+
+# Turn the notification for finished system updates on or off
+toggle-update-notifications:
+    #!/usr/bin/bash
+    set -euo pipefail
+
+    if ! systemctl cat -- uupd.service &> /dev/null; then
+        echo "uupd.service was not found, update notifications are not available"
+        exit 1
+    fi
+
+    # Not using /etc/uupd/config.json, uupd would then ignore our config in /usr/lib/uupd
+    DROPIN_DIR="/etc/systemd/system/uupd.service.d"
+    DROPIN="${DROPIN_DIR}/50-notify-staged.conf"
+
+    CURRENT_STATE="disabled"
+    if [[ -f "${DROPIN}" ]]; then
+        CURRENT_STATE="enabled"
+    fi
+
+    echo "Update notifications are currently ${CURRENT_STATE}"
+    SELECTED_OPTION="$(gum choose --header="Notify when an automatic system update is ready?" "Enable" "Disable" "Cancel" || true)"
+
+    if [[ "${SELECTED_OPTION}" == "Enable" ]]; then
+        sudo mkdir -p "${DROPIN_DIR}"
+        printf '[Service]\nEnvironment=UUPD_NOTIFY_STAGED=true\n' | sudo tee "${DROPIN}" > /dev/null
+        sudo systemctl daemon-reload
+        echo "Update notifications have been enabled"
+    elif [[ "${SELECTED_OPTION}" == "Disable" ]]; then
+        sudo rm -f "${DROPIN}"
+        sudo systemctl daemon-reload
+        echo "Update notifications have been disabled"
+    fi
