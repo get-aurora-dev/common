@@ -108,7 +108,8 @@ dx-group:
     echo "Note that this has security implications and may allow writing to critical system files without authentication."
     echo "See: https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user"
 
-    SELECTED_GROUPS=$(gum choose --no-limit --header="Select groups (with spacebar key) to add your \"${USER}\" user account to:" "${GROUPS_ADD[@]}")
+    # Spacebar does not toggle items in gum v2: https://github.com/charmbracelet/gum/issues/1143
+    SELECTED_GROUPS=$(gum choose --no-limit --header="Select groups (with TAB key) to add your \"${USER}\" user account to:" "${GROUPS_ADD[@]}")
 
     if [[ -n "$SELECTED_GROUPS" ]]; then
       mapfile -t TARGET_GROUPS <<< "$SELECTED_GROUPS"
