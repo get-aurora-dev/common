@@ -273,6 +273,7 @@ rows:
           - io.github.peazip.PeaZip
           - org.kde.isoimagewriter
           - org.fedoraproject.MediaWriter
+          - re.fossplant.songrec
           - org.raspberrypi.rpi-imager
           - org.mozilla.vpn
           - com.protonvpn.www
