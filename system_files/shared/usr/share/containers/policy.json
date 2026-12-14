@@ -29,6 +29,15 @@
                     }
                 }
             ],
+            "quay.io/fedora-remix-atomic-desktops-preview": [
+                {
+                    "type": "sigstoreSigned",
+                    "keyPath": "/usr/lib/pki/containers/quay.io-fedora-remix-atomic-desktops-preview.pub",
+                    "signedIdentity": {
+                        "type": "matchRepository"
+                    }
+                }
+            ],
             "ghcr.io/ublue-os": [
                 {
                     "type": "sigstoreSigned",
