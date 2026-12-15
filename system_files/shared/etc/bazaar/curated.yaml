@@ -269,8 +269,6 @@ rows:
           - io.github.nozwock.Packet
           - com.rustdesk.RustDesk
           - com.github.zocker_160.SyncThingy
-          # if this updates its runtime then include it in the image again
-          - io.github.flattool.Warehouse
           - it.mijorus.gearlever
           - io.github.peazip.PeaZip
           - org.kde.isoimagewriter
