@@ -1,5 +1,7 @@
 tap "ublue-os/tap"
 tap "ublue-os/experimental-tap"
+tap "vincentkoc/tap"
+brew "vincentkoc/tap/agentrinse"
 brew "opencode"
 brew "block-goose-cli"
 brew "llm"
