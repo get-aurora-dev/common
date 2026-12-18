@@ -64,6 +64,7 @@ magick -background none /logos/distributor-logo.svg -quality 90 -resize 128x128!
 magick -background none /logos/distributor-logo.svg -quality 90 -resize 256x256! "${REPRO_FLAGS[@]}" /out/logos/usr/share/pixmaps/system-logo-white.png
 
 ln -sr /out/logos/usr/share/pixmaps/aurora-banner.svg /out/logos/usr/share/pixmaps/fedora_whitelogo.svg
+ln -sr /out/logos/usr/share/icons/hicolor/scalable/distributor-logo.svg /out/logos/usr/share/icons/hicolor/scalable/apps/fedora-logo-icon.svg
 ln -sr /out/logos/usr/share/icons/hicolor/scalable/distributor-logo.svg /out/logos/usr/share/pixmaps/fedora-logo-sprite.svg
 ln -sr /out/logos/usr/share/icons/hicolor/scalable/distributor-logo.svg /out/logos/usr/share/icons/hicolor/scalable/places/distributor-logo.svg
 ln -sr /out/logos/usr/share/icons/hicolor/scalable/distributor-logo.svg /out/logos/usr/share/icons/hicolor/scalable/places/auroralogo-gradient.svg
