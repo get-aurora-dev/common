@@ -103,3 +103,12 @@ brew-lint dir="system_files/shared/usr/share/ublue-os/homebrew":
       echo "Validation complete. All Brewfiles PASSED."
       exit 0
     fi
+
+bazaar-iterate:
+    #!/usr/bin/env bash
+    set -eoux pipefail
+    sudo cp -r system_files/shared/etc/bazaar/* /etc/bazaar
+
+    if ! flatpak ps --columns=application | grep -qx "io.github.kolunmi.Bazaar"; then
+      G_MESSAGES_DEBUG=BAZAAR::HOOKS flatpak run io.github.kolunmi.Bazaar &
+    fi

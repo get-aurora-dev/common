@@ -231,30 +231,48 @@ rows:
       title: "Developer Tools"
       subtitle:
         string: |
-          Containers, Kubernetes, databases, APIs and more
+           IDEs, Containers, Kubernetes, databases, APIs and more
       overflow-count: 12
       appids:
         list:
+          - com.visualstudio.code
           - io.podman_desktop.PodmanDesktop
+          - com.mardojai.ForgeSparks
+          - me.iepure.devtoolbox
+          - org.kde.kdevelop
+          - org.gnome.Builder
+          - io.neovim.nvim
+          - org.kde.kwi
+          - com.helix_editor.Helix
+          - dev.zed.Zed
           - com.github.marhkb.Pods
           - io.github.dvlv.boxbuddyrs
           - io.kinvolk.Headlamp
-          - io.dbeaver.DBeaverCommunity
           - com.usebruno.Bruno
           - rest.insomnia.Insomnia
           - io.github.shiftey.Desktop
           - org.gitfourchette.gitfourchette
-          - me.iepure.devtoolbox
-          - org.gnome.Builder
-          - org.kde.kdevelop
           - org.wireshark.Wireshark
           - org.kde.kjournaldbrowser
           - org.kde.okteta
           - cc.arduino.IDE2
           - io.github.plrigaux.sysd-manager
           - com.jeffser.Alpaca
-          - com.mardojai.ForgeSparks
-          - org.kde.kwi
+          - io.dbeaver.DBeaverCommunity
+          # better way to do this? Having them all here is awkward, IDE category?
+          - com.google.AndroidStudio
+          - com.jetbrains.CLion
+          - com.jetbrains.DataGrip
+          - com.jetbrains.GoLand
+          - com.jetbrains.IntelliJ-IDEA-Community
+          - com.jetbrains.IntelliJ-IDEA-Ultimate
+          - com.jetbrains.PhpStorm
+          - com.jetbrains.PyCharm-Community
+          - com.jetbrains.PyCharm-Professional
+          - com.jetbrains.Rider
+          - com.jetbrains.RubyMine
+          - com.jetbrains.RustRover
+          - com.jetbrains.WebStorm
 
   - section:
       title: "Utilities"
