@@ -114,4 +114,5 @@ COPY --from=builder /out/wallpapers /wallpapers
 COPY --from=builder /out/logos /logos
 COPY --from=builder /out/system_files/shared /system_files/shared
 COPY /branding/system_files /system_files/shared
+COPY /branding/iso_files /system_files/shared
 COPY /system_files /system_files
