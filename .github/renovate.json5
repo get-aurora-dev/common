@@ -1,25 +1,8 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  extends: [
-    'config:recommended',
-  ],
 
-  "git-submodules": {
-    "enabled": true
-  },
-
-  customManagers: [
-    {
-      customType: 'regex',
-      managerFilePatterns: [
-        '/^image-versions\\.yml$/',
-      ],
-      matchStrings: [
-        'image:\\s+(?<depName>[^\\s]+)\\s+tag:\\s+(?<currentValue>[^\\s]+)\\s+digest:\\s+(?<currentDigest>sha256:[a-f0-9]+)',
-      ],
-      datasourceTemplate: 'docker',
-    },
-  ],
+  // Presets, git-submodules and the image-versions.yml manager are inherited from
+  // https://github.com/get-aurora-dev/renovate-config/blob/main/org-inherited-config.json
   packageRules: [
     {
       matchUpdateTypes: [
@@ -34,12 +17,7 @@
       automergeStrategy: 'squash',
     },
     {
-      automerge: true,
-      matchDepNames: [
-        'ghcr.io/ublue-os/aurora-wallpapers',
-      ],
-    },
-    {
+      // The org config pins all docker digests, keep fedora unpinned
       matchDepNames: [
         'quay.io/fedora/fedora',
       ],
