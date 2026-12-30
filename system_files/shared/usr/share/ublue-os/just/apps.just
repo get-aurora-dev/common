@@ -39,7 +39,7 @@ install-opentabletdriver:
 bbrew:
     #!/usr/bin/env bash
     set -eou pipefail
-    
+
     if ! command -v bbrew &>/dev/null ; then
         if gum confirm "Bold Brew is not installed, would you like to install it?" ; then
             brew install bbrew
