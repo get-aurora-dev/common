@@ -113,11 +113,6 @@
       "key": "",
       "keyColor": "#20a0f5"
     },
-    {
-      "type": "packages",
-      "key": "",
-      "disabled": ["rpm","brew"]
-    },
     "break",
     {
       "type": "shell",
@@ -137,8 +132,8 @@
     },
     {
       "type": "packages",
-      "key": "",
-      "disabled": ["rpm","flatpak"],
+      "key": "",
+      "disabled": ["rpm"],
       "keyColor": "#fbb040"
     },
     "break",
