@@ -132,7 +132,7 @@
     },
     {
       "type": "packages",
-      "key": "",
+      "key": "",
       "disabled": ["rpm"],
       "keyColor": "#fbb040"
     },
