@@ -157,46 +157,6 @@ alias rollback-helper := rebase-helper
 rebase-helper:
     @/usr/bin/ublue-rollback-helper
 
-# Toggle tailscale
-[group('System')]
-toggle-tailscale:
-    #!/bin/bash
-    set -euo pipefail
-    source /usr/lib/os-release
-
-    TAILSCALED_STATUS="$(systemctl is-enabled tailscaled || true )"
-
-    if [ "$TAILSCALED_STATUS" == "enabled" ] || [ "$TAILSCALED_STATUS" == "disabled" ]; then
-        TAILSCALED="Installed"
-    else
-        TAILSCALED="Not Found"
-        echo "Unable to enable or disable Tailscale."
-        echo "The tailscaled service must be present and either enabled or disabled to run this script."
-        echo "tailscaled service status: $TAILSCALED_STATUS"
-    fi
-
-
-    if [ "$TAILSCALED" == "Installed" ]; then
-        echo "Enable or disable Tailscale?"
-        TS_OPTION=$(gum choose "Enable" "Disable")
-
-        if [ "$TS_OPTION" = "Enable" ]; then
-            systemctl enable --now tailscaled
-            TAILSCALED_STATUS="$(systemctl is-enabled tailscaled || true )"
-            if [ "$TAILSCALED_STATUS" == "enabled" ]; then
-                echo "Tailscale is enabled."
-                echo "If this is your first time using Tailscale, setup is necessary."
-                echo "Refer to Tailscale's documentation at https://tailscale.com/kb/1346/start."
-            fi
-        elif [ "$TS_OPTION" = "Disable" ]; then
-            systemctl disable --now tailscaled
-            TAILSCALED_STATUS="$(systemctl is-enabled tailscaled || true )"
-            if [ "$TAILSCALED_STATUS" == "disabled" ]; then
-                echo "Tailscale is disabled."
-            fi
-        fi
-    fi
-
 # Automatically download Bluefin's monthly dinosaur wallpapers
 [group('System')]
 toggle-dinosaurs hemisphere="north":
