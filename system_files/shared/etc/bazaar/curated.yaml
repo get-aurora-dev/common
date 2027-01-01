@@ -313,6 +313,36 @@ rows:
           - io.missioncenter.MissionCenter
 
   - section:
+      title: "Aurora's Default Applications"
+      subtitle:
+        string: |
+          In case you changed your mind
+      overflow-count: 12
+      appids:
+        list:
+        # sync with /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile
+        # do not include flatpak runtime extensions
+        - com.github.tchx84.Flatseal
+        - io.github.DenysMb.Kontainer
+        - io.github.flattool.Warehouse
+        - io.github.kolunmi.Bazaar
+        - org.deskflow.deskflow
+        - org.fcitx.Fcitx5
+        - org.fkoehler.KTailctl
+        - org.gnome.DejaDup
+        - org.gnome.Firmware
+        - org.kde.gwenview
+        - org.kde.haruna
+        - org.kde.kcalc
+        - org.kde.kclock
+        - org.kde.kweather
+        - org.kde.okular
+        - org.kde.qrca
+        - org.kde.skanpage
+        - org.mozilla.firefox
+        - org.mozilla.thunderbird
+
+  - section:
       subtitle:
         string: |
           [Contribute to this page by adding your favorite apps](https://github.com/get-aurora-dev/common/blob/main/system_files/shared/etc/bazaar/curated.yaml)
