@@ -165,15 +165,6 @@ device-info:
 
     cat /tmp/deviceinfo-out | fpaste
 
-# Measure Idle Power Draw
-check-idle-power-draw:
-    #!/usr/bin/bash
-    if ! command -v powerstat ; then
-        echo "Powerstat is not available"
-        exit 1
-    fi
-    sudo powerstat -a -r
-
 # Run a one minute system benchmark
 [group('System')]
 benchmark:
