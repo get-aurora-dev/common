@@ -24,6 +24,7 @@ Aurora separates the OS from your development environment - embrace the cloud-na
 JetBrains tools are available from the Bazaar App Store
 Save your installed Homebrew packages and Flatpaks(!) with `brew bundle dump`
 `ujust -n recipe_name` lets you preview a specific just recipe.
+Want to benchmark your hardware? Check out [Cautes](https://flathub.org/apps/com.leinardi.Cautes) from the Bazaar App Store
 Want to help out with testing Aurora? Use `ujust rebase-helper` to switch to the testing channel
 A Flatpak application broke? Use Warehouse to downgrade to a working version.
 `ujust` is powered by [just](https://just.systems)

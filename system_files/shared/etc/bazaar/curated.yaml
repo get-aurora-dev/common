@@ -299,6 +299,7 @@ rows:
           - org.kde.keysmith
           - org.kde.krecorder
           - io.github.pwr_solaar.solaar
+          - com.leinardi.Cautes
           - hu.irl.cameractrls
           - au.stevetech.yafi
           - io.github.BuddySirJava.SSH-Studio
