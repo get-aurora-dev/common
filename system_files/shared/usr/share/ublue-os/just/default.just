@@ -3,18 +3,6 @@
 uid := `id -u`
 shell := `grep :$(id -u): /etc/passwd | cut -d: -f7`
 
-# Boot into this device's BIOS/UEFI screen
-bios:
-    #!/usr/bin/bash
-    if [ ! -d /sys/firmware/efi ]; then
-      echo "Rebooting to legacy BIOS from OS is not supported."
-      exit 1
-    fi
-
-    if gum confirm "Reboot into BIOS?" ; then
-      systemctl reboot --firmware-setup
-    fi
-
 # Show BIOS info
 bios-info:
     #!/usr/bin/bash
