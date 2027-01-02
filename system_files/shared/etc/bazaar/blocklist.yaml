@@ -17,5 +17,3 @@ blocklists:
 
     # weird, on the image anyway
     - org.freedesktop.fwupd
-    # why do we have this on the image again
-    - dev.lizardbyte.app.Sunshine
