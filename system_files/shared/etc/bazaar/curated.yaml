@@ -235,6 +235,7 @@ rows:
       overflow-count: 12
       appids:
         list:
+          - org.kde.kate
           - com.visualstudio.code
           - io.podman_desktop.PodmanDesktop
           - com.mardojai.ForgeSparks
