@@ -1,32 +1,11 @@
 # For the rationale about what is included in this list, see https://github.com/ublue-os/aurora/issues/786
 blocklists:
   - block:
-    # these should be used from brew they are broken or is a subpar experience in flatpak
-    - com.google.AndroidStudio
-    - com.helix_editor.Helix
-    - com.jetbrains.CLion
-    - com.jetbrains.DataGrip
-    - com.jetbrains.GoLand
-    - com.jetbrains.IntelliJ-IDEA-Community
-    - com.jetbrains.IntelliJ-IDEA-Ultimate
-    - com.jetbrains.PhpStorm
-    - com.jetbrains.PyCharm-Community
-    - com.jetbrains.PyCharm-Professional
-    - com.jetbrains.Rider
-    - com.jetbrains.RubyMine
-    - com.jetbrains.RustRover
-    - com.jetbrains.WebStorm
-    - com.visualstudio.code
-    - com.visualstudio.code-oss
-    - com.vscodium.codium
-    - com.vscodium.codium-insiders
-    - dev.zed.Zed
-    - io.github.zyedidia.micro
-    - io.neovim.nvim
+    # in experimental tap, flatpak broken
     - org.gnu.emacs
-    - org.vim.Vim
 
-    # preisntalled on the image
+    # preinstalled on the image
+    - org.vim.Vim
     - org.kde.ark
     - org.kde.dolphin
     - org.kde.filelight

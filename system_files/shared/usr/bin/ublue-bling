@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-set -eoux pipefail
+set -euo pipefail
 
 BLING_CLI_DIRECTORY="/usr/share/ublue-os/bling"
 
@@ -27,7 +27,6 @@ case "${shell}" in
 esac
 
 function is-bling-installed() {
-    echo "hello"
     [ -f "$TARGET_CONFIG_FILE" ] || return 1
 
     if [ -n "$(grep -n "source $BLING_CLI_DIRECTORY/$BLING_SCRIPT_SOURCE" "$TARGET_CONFIG_FILE" | grep -Eo '^[^:]+')" ]; then

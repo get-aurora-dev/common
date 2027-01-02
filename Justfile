@@ -64,7 +64,11 @@ brew-lint dir="system_files/shared/usr/share/ublue-os/homebrew":
 
       grep -E -e "^tap" "$brewfile" > taps.Brewfile || true
       echo "Syncing taps..."
-      brew bundle --file=./taps.Brewfile > /dev/null 2>&1 || true
+      if ! TAP_OUT=$(brew bundle --file=./taps.Brewfile 2>&1); then
+        echo "::error file=$brewfile::Failed to tap one or more taps"
+        echo "$TAP_OUT" | grep -E '^(Error|Warning):|^[^ ].*: ' || echo "$TAP_OUT"
+        echo "FAIL" >> "$STATUS_FILE"
+      fi
 
       # Extract combined list for parallel check
       FORMULAS=$(grep -E '^\s*brew\s+["'\'']' "$brewfile" | sed -E 's/^\s*brew\s+["'\'']([^"'\'']+)["'\''].*/formula \1/' || true)
@@ -98,4 +102,13 @@ brew-lint dir="system_files/shared/usr/share/ublue-os/homebrew":
     else
       echo "Validation complete. All Brewfiles PASSED."
       exit 0
+    fi
+
+bazaar-iterate:
+    #!/usr/bin/env bash
+    set -eoux pipefail
+    sudo cp -r system_files/shared/etc/bazaar/* /etc/bazaar
+
+    if ! flatpak ps --columns=application | grep -qx "io.github.kolunmi.Bazaar"; then
+      G_MESSAGES_DEBUG=BAZAAR::HOOKS flatpak run io.github.kolunmi.Bazaar &
     fi

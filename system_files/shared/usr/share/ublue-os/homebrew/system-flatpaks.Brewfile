@@ -1,4 +1,5 @@
 # Default system-wide flatpaks for Aurora
+# Every change here should also be done in /etc/bazaar/curated.yaml
 flatpak "com.github.tchx84.Flatseal"
 flatpak "io.github.DenysMb.Kontainer"
 flatpak "io.github.flattool.Warehouse"

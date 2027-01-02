@@ -3,7 +3,7 @@
 # KEEP THIS POSIX - Needs to work on Bash and ZSH
 
 # Check if bling has already been sourced so that we dont break atuin. https://github.com/atuinsh/atuin/issues/380#issuecomment-1594014644
-[ "${BLING_SOURCED:-0}" -eq 1 ] && return 
+[ "${BLING_SOURCED:-0}" -eq 1 ] && return
 BLING_SOURCED=1
 
 # ls aliases
@@ -26,7 +26,7 @@ fi
 
 # bat for cat
 if [ "$(command -v bat)" ]; then
-    alias cat='bat --style=plain --pager=never'
+    alias cat='bat --style=plain --paging=never'
 fi
 
 # set ATUIN_INIT_FLAGS in your ~/.bashrc before ublue-bling is sourced.

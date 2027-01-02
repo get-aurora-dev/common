@@ -6,3 +6,432 @@ curated-config-paths:
 
 # We already have background updates via uupd
 hide-auto-update-options: true
+
+# This stuff wouldn't be possible without the work that all the
+# countless Bazzite contributors have done, thanks!
+hooks:
+  - id: jetbrains-toolbox
+    when: before-transaction
+    dialogs:
+      - id: jetbrains-warning
+        title:
+          en: >-
+            JetBrains IDEs are not supported in this format
+
+        # If true, render inline markup commands in body; see
+        # https://docs.gtk.org/Pango/pango_markup.html
+        body-use-markup: true
+        body:
+          en: >-
+            This is a <a href="https://www.jetbrains.com/">JetBrains</a>
+            application and is not officially supported on Flatpak. Aurora
+            recommends using the Toolbox app to manage JetBrains IDEs.
+
+        # Determines which option will be assumed if the user hits the
+        # escape key or otherwise cancels the dialog
+        default-response-id: cancel
+        options:
+          - id: cancel
+            string:
+              en: "Cancel"
+              ru: "Отмена"
+              el: "Ακύρωση"
+              fr: "Annuler"
+              de: "Abbrechen"
+              es: "Cancelar"
+              it: "Annullare"
+              pt_BR: "Cancelar"
+              uk_UA: "Скасувати"
+          - id: run-brew
+            string:
+              en: "Download JetBrains Toolbox"
+              ru: "Скачать JetBrains Toolbox"
+              el: "Λήψη JetBrains Toolbox"
+              fr: "Télécharger JetBrains Toolbox"
+              de: "JetBrains Toolbox herunterladen"
+              es: "Descargar JetBrains Toolbox"
+              it: "Scaricare JetBrains Toolbox"
+              pt_BR: "Baixar JetBrains Toolbox"
+              uk_UA: "Завантажити JetBrains Toolbox"
+            # can be "destructive" or "suggested" or omit for no
+            # styling
+            style: suggested
+
+    shell: exec bash /run/host/etc/bazaar/hooks.sh
+    # This gives you the opportunity to add a basic regex check on an incoming
+    # appid before incurring the overhead of spawning a subprocess. This
+    # improves performance and reduces script boilerplate for long lists of
+    # hooks that execute on specific appids.
+    check-appid-regex: ^(com\.jetbrains\..*|com\.google\.AndroidStudio)$
+
+  - id: vscode
+    when: before-transaction
+    dialogs:
+      - id: vscode-warning
+        title:
+          en: >-
+            Visual Studio Code is not supported in this format
+          ru: >-
+            Visual Studio Code не поддерживается в данном формате
+          fr: >-
+            Visual Studio Code n'est pas pris en charge dans ce format
+          el: >-
+            Το Visual Studio Code δεν υποστηρίζεται σε αυτή τη μορφή
+          de: >-
+            Visual Studio Code ist in diesem Format nicht unterstützt
+          es: >-
+            Visual Studio Code no es compatible con este formato
+          it: >-
+            Visual Studio Code non supportato in questo formato
+          pt_BR: >-
+            Visual Studio Code não é suportado neste formato
+          uk_UA: >-
+            Visual Studio Code не підтримується у цьому форматі
+
+        body-use-markup: true
+        body:
+          en: >-
+            Aurora recommends getting Visual Studio Code from
+            <a href="https://github.com/ublue-os/homebrew-tap">Universal Blue's Brew Tap</a>.
+
+            The Flatpak packaging has a lot of known issues related to working with containers.
+
+        default-response-id: cancel
+        options:
+          - id: cancel
+            string:
+              en: "Cancel"
+              ru: "Отмена"
+              fr: "Annuler"
+              el: "Ακύρωση"
+              de: "Abbrechen"
+              es: "Cancelar"
+              it: "Annullare"
+              pt_BR: "Cancelar"
+              uk_UA: "Скасувати"
+          - id: run-brew
+            string:
+              en: "Download from Brew"
+              ru: "Скачать с Brew"
+              fr: "Téléchargez depuis Brew"
+              el: "Λήψη από Brew"
+              de: "Über Brew herunterladen"
+              es: "Descargar de Brew"
+              it: "Scaricare con Brew"
+              pt_BR: "Baixar do Brew"
+              uk_UA: "Завантажити з Brew"
+
+            style: suggested
+
+    shell: exec bash /run/host/etc/bazaar/hooks.sh
+    check-appid-regex: ^com\.visualstudio\.code.*$
+
+  - id: vscodium
+    when: before-transaction
+    dialogs:
+      - id: vscodium-warning
+        title:
+          en: >-
+            VSCodium is not supported in this format
+          ru: >-
+            VSCodium не поддерживается в данном формате
+          fr: >-
+            VSCodium n'est pas pris en charge dans ce format
+          el: >-
+            Το VSCodium δεν υποστηρίζεται σε αυτή τη μορφή
+          de: >-
+            VSCodium ist in diesem Format nicht unterstützt
+          es: >-
+            VSCodium no es compatible con este formato
+          it: >-
+            VSCodium non supportato in questo formato
+          pt_BR: >-
+            VSCodium não é suportado neste formato
+          uk_UA: >-
+            VSCodium не підтримується у цьому форматі
+
+        body-use-markup: true
+        body:
+          en: >-
+            Aurora recommends getting VSCodium from
+            <a href="https://github.com/ublue-os/homebrew-tap">Universal Blue's Brew Tap</a>.
+
+            The Flatpak packaging has a lot of known issues related to working with containers.
+
+        default-response-id: cancel
+        options:
+          - id: cancel
+            string:
+              en: "Cancel"
+              ru: "Отмена"
+              fr: "Annuler"
+              el: "Ακύρωση"
+              de: "Abbrechen"
+              es: "Cancelar"
+              it: "Annullare"
+              pt_BR: "Cancelar"
+              uk_UA: "Скасувати"
+          - id: run-brew
+            string:
+              en: "Download from Brew"
+              ru: "Скачать с Brew"
+              fr: "Téléchargez depuis Brew"
+              el: "Λήψη από Brew"
+              de: "Über Brew herunterladen"
+              es: "Descargar de Brew"
+              it: "Scaricare con Brew"
+              pt_BR: "Baixar do Brew"
+              uk_UA: "Завантажити з Brew"
+
+            style: suggested
+
+    shell: exec bash /run/host/etc/bazaar/hooks.sh
+    check-appid-regex: ^com\.vscodium\.codium.*$
+
+  - id: neovim
+    when: before-transaction
+    dialogs:
+      - id: neovim-warning
+        title:
+          en: >-
+            Neovim is not supported in this format
+          ru: >-
+            Neovim не поддерживается в данном формате
+          fr: >-
+            Neovim n'est pas pris en charge dans ce format
+          el: >-
+            Το Neovim δεν υποστηρίζεται σε αυτή τη μορφή
+          de: >-
+            Neovim ist in diesem Format nicht unterstützt
+          es: >-
+            Neovim no es compatible con este formato
+          it: >-
+            Neovim non supportato in questo formato
+          pt_BR: >-
+            Neovim não é suportado neste formato
+          uk_UA: >-
+            Neovim не підтримується у цьому форматі
+
+        body-use-markup: true
+        body:
+          en: >-
+            Aurora recommends getting Neovim from
+            <a href="https://brew.sh/">Homebrew</a>.
+
+            The Flatpak packaging is unideal for commandline usage.
+
+        default-response-id: cancel
+        options:
+          - id: cancel
+            string:
+              en: "Cancel"
+              ru: "Отмена"
+              fr: "Annuler"
+              el: "Ακύρωση"
+              de: "Abbrechen"
+              es: "Cancelar"
+              it: "Annullare"
+              pt_BR: "Cancelar"
+              uk_UA: "Скасувати"
+          - id: run-brew
+            string:
+              en: "Download from Brew"
+              ru: "Скачать с Brew"
+              fr: "Téléchargez depuis Brew"
+              el: "Λήψη από Brew"
+              de: "Über Brew herunterladen"
+              es: "Descargar de Brew"
+              it: "Scaricare con Brew"
+              pt_BR: "Baixar do Brew"
+              uk_UA: "Завантажити з Brew"
+
+            style: suggested
+
+    shell: exec bash /run/host/etc/bazaar/hooks.sh
+    check-appid-regex: ^io\.neovim\.nvim.*$
+
+  - id: helix
+    when: before-transaction
+    dialogs:
+      - id: helix-warning
+        title:
+          en: >-
+            Helix is not supported in this format
+          ru: >-
+            Helix не поддерживается в данном формате
+          fr: >-
+            Helix n'est pas pris en charge dans ce format
+          el: >-
+            Το Helix δεν υποστηρίζεται σε αυτή τη μορφή
+          de: >-
+            Helix ist in diesem Format nicht unterstützt
+          es: >-
+            Helix no es compatible con este formato
+          it: >-
+            Helix non supportato in questo formato
+          pt_BR: >-
+            Helix não é suportado neste formato
+          uk_UA: >-
+            Helix не підтримується у цьому форматі
+
+        body-use-markup: true
+        body:
+          en: >-
+            Aurora recommends getting Helix from
+            <a href="https://brew.sh/">Homebrew</a>.
+
+            The Flatpak packaging is unideal for commandline usage.
+
+        default-response-id: cancel
+        options:
+          - id: cancel
+            string:
+              en: "Cancel"
+              ru: "Отмена"
+              fr: "Annuler"
+              el: "Ακύρωση"
+              de: "Abbrechen"
+              es: "Cancelar"
+              it: "Annullare"
+              pt_BR: "Cancelar"
+              uk_UA: "Скасувати"
+          - id: run-brew
+            string:
+              en: "Download from Brew"
+              ru: "Скачать с Brew"
+              fr: "Téléchargez depuis Brew"
+              el: "Λήψη από Brew"
+              de: "Über Brew herunterladen"
+              es: "Descargar de Brew"
+              it: "Scaricare con Brew"
+              pt_BR: "Baixar do Brew"
+              uk_UA: "Завантажити з Brew"
+
+            style: suggested
+
+    shell: exec bash /run/host/etc/bazaar/hooks.sh
+    check-appid-regex: ^com\.helix_editor\.Helix$
+
+  - id: micro
+    when: before-transaction
+    dialogs:
+      - id: micro-warning
+        title:
+          en: >-
+            Micro is not supported in this format
+          ru: >-
+            Micro не поддерживается в данном формате
+          fr: >-
+            Micro n'est pas pris en charge dans ce format
+          el: >-
+            Το micro δεν υποστηρίζεται σε αυτή τη μορφή
+          de: >-
+            Micro ist in diesem Format nicht unterstützt
+          es: >-
+            Micro no es compatible con este formato
+          it: >-
+            Micro non supportato in questo formato
+          pt_BR: >-
+            Micro não é suportado neste formato
+          uk_UA: >-
+            Micro не підтримується у цьому форматі
+
+        body-use-markup: true
+        body:
+          en: >-
+            Aurora recommends getting Micro from
+            <a href="https://brew.sh/">Homebrew</a>.
+
+            The Flatpak packaging is unideal for commandline usage.
+
+        default-response-id: cancel
+        options:
+          - id: cancel
+            string:
+              en: "Cancel"
+              ru: "Отмена"
+              fr: "Annuler"
+              el: "Ακύρωση"
+              de: "Abbrechen"
+              es: "Cancelar"
+              it: "Annullare"
+              pt_BR: "Cancelar"
+              uk_UA: "Скасувати"
+          - id: run-brew
+            string:
+              en: "Download from Brew"
+              ru: "Скачать с Brew"
+              fr: "Téléchargez depuis Brew"
+              el: "Λήψη από Brew"
+              de: "Über Brew herunterladen"
+              es: "Descargar de Brew"
+              it: "Scaricare con Brew"
+              pt_BR: "Baixar do Brew"
+              uk_UA: "Завантажити з Brew"
+
+            style: suggested
+
+    shell: exec bash /run/host/etc/bazaar/hooks.sh
+    check-appid-regex: ^io\.github\.zyedidia\.micro$
+
+  - id: zed
+    when: before-transaction
+    dialogs:
+      - id: zed-warning
+        title:
+          en: >-
+            Zed is not supported in this format
+          ru: >-
+            Zed не поддерживается в данном формате
+          fr: >-
+            Zed n'est pas pris en charge dans ce format
+          el: >-
+            Το zed δεν υποστηρίζεται σε αυτή τη μορφή
+          de: >-
+            Zed ist in diesem Format nicht unterstützt
+          es: >-
+            Zed no es compatible con este formato
+          it: >-
+            Zed non supportato in questo formato
+          pt_BR: >-
+            Zed não é suportado neste formato
+          uk_UA: >-
+            Zed не підтримується у цьому форматі
+
+        body-use-markup: true
+        body:
+          en: >-
+            Aurora recommends getting Zed from
+            <a href="https://brew.sh/">Homebrew</a>.
+
+            The Flatpak packaging has <a href="https://github.com/flathub/dev.zed.Zed#usage">integration issues</a>.
+
+        default-response-id: cancel
+        options:
+          - id: cancel
+            string:
+              en: "Cancel"
+              ru: "Отмена"
+              fr: "Annuler"
+              el: "Ακύρωση"
+              de: "Abbrechen"
+              es: "Cancelar"
+              it: "Annullare"
+              pt_BR: "Cancelar"
+              uk_UA: "Скасувати"
+          - id: run-brew
+            string:
+              en: "Download from Brew"
+              ru: "Скачать с Brew"
+              fr: "Téléchargez depuis Brew"
+              el: "Λήψη από Brew"
+              de: "Über Brew herunterladen"
+              es: "Descargar de Brew"
+              it: "Scaricare con Brew"
+              pt_BR: "Baixar do Brew"
+              uk_UA: "Завантажити з Brew"
+
+            style: suggested
+
+    shell: exec bash /run/host/etc/bazaar/hooks.sh
+    check-appid-regex: ^dev\.zed\.Zed$

@@ -10,26 +10,6 @@
 # fix-       = apply fix/patch/workaround for something
 # foo        = no verb is used for shortcuts or something deemed important enough to use a super memorable name
 
-# Run a one minute system benchmark
-[group('System')]
-benchmark:
-    #!/usr/bin/env bash
-    if ! type -P "stress-ng" &>/dev/null ; then
-        if gum confirm "Stress does not seem to be on your path, do you wish to install it?" ; then
-            set -eu
-            brew install stress-ng
-            brew link stress-ng
-            set +eu
-        else
-            exit 0
-        fi
-    fi
-
-    echo 'Running a 1 minute benchmark ...'
-    trap popd EXIT
-    pushd $(mktemp -d)
-    stress-ng --matrix 0 -t 1m --times
-
 # Configure Aurora-CLI Terminal Experience with Brew
 [group('System')]
 [no-exit-message]
@@ -108,7 +88,8 @@ dx-group:
     echo "Note that this has security implications and may allow writing to critical system files without authentication."
     echo "See: https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user"
 
-    SELECTED_GROUPS=$(gum choose --no-limit --header="Select groups (with spacebar key) to add your \"${USER}\" user account to:" "${GROUPS_ADD[@]}")
+    # Spacebar does not toggle items in gum v2: https://github.com/charmbracelet/gum/issues/1143
+    SELECTED_GROUPS=$(gum choose --no-limit --header="Select groups (with TAB key) to add your \"${USER}\" user account to:" "${GROUPS_ADD[@]}")
 
     if [[ -n "$SELECTED_GROUPS" ]]; then
       mapfile -t TARGET_GROUPS <<< "$SELECTED_GROUPS"
@@ -155,46 +136,6 @@ alias rollback-helper := rebase-helper
 [group('System')]
 rebase-helper:
     @/usr/bin/ublue-rollback-helper
-
-# Toggle tailscale
-[group('System')]
-toggle-tailscale:
-    #!/bin/bash
-    set -euo pipefail
-    source /usr/lib/os-release
-
-    TAILSCALED_STATUS="$(systemctl is-enabled tailscaled || true )"
-
-    if [ "$TAILSCALED_STATUS" == "enabled" ] || [ "$TAILSCALED_STATUS" == "disabled" ]; then
-        TAILSCALED="Installed"
-    else
-        TAILSCALED="Not Found"
-        echo "Unable to enable or disable Tailscale."
-        echo "The tailscaled service must be present and either enabled or disabled to run this script."
-        echo "tailscaled service status: $TAILSCALED_STATUS"
-    fi
-
-
-    if [ "$TAILSCALED" == "Installed" ]; then
-        echo "Enable or disable Tailscale?"
-        TS_OPTION=$(gum choose "Enable" "Disable")
-
-        if [ "$TS_OPTION" = "Enable" ]; then
-            systemctl enable --now tailscaled
-            TAILSCALED_STATUS="$(systemctl is-enabled tailscaled || true )"
-            if [ "$TAILSCALED_STATUS" == "enabled" ]; then
-                echo "Tailscale is enabled."
-                echo "If this is your first time using Tailscale, setup is necessary."
-                echo "Refer to Tailscale's documentation at https://tailscale.com/kb/1346/start."
-            fi
-        elif [ "$TS_OPTION" = "Disable" ]; then
-            systemctl disable --now tailscaled
-            TAILSCALED_STATUS="$(systemctl is-enabled tailscaled || true )"
-            if [ "$TAILSCALED_STATUS" == "disabled" ]; then
-                echo "Tailscale is disabled."
-            fi
-        fi
-    fi
 
 # Automatically download Bluefin's monthly dinosaur wallpapers
 [group('System')]
