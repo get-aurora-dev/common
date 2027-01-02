@@ -70,11 +70,6 @@ dx-group:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    if [ "$EUID" -eq 0 ]; then
-      echo "This script should not be run as root."
-      exit 1
-    fi
-
     append_group() {
         local group_name="$1"
         if ! grep -q "^$group_name:" /etc/group; then
